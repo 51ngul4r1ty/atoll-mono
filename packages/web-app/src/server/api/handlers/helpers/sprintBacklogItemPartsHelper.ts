@@ -4,7 +4,7 @@
  */
 
 // externals
-import { CreateOptions, FindOptions, Transaction } from "sequelize";
+import { CreateOptions, FindOptions, Op, Transaction } from "sequelize";
 
 // libraries
 import {
@@ -20,6 +20,8 @@ import {
 
 // data access
 import { BacklogItemPartDataModel } from "../../../dataaccess/models/BacklogItemPartDataModel";
+import { BacklogItemPartTaskDataModel } from "../../../dataaccess/models/BacklogItemPartTaskDataModel";
+import { BacklogItemTaskDataModel } from "../../../dataaccess/models/BacklogItemTaskDataModel";
 import { BacklogItemDataModel } from "../../../dataaccess/models/BacklogItemDataModel";
 import { SprintBacklogItemPartDataModel } from "../../../dataaccess/models/SprintBacklogItemPartDataModel";
 import { SprintDataModel } from "../../../dataaccess/models/SprintDataModel";
@@ -51,12 +53,13 @@ export const fetchSprintBacklogItemsWithNested = async (sprintId: string, transa
 
 export interface GetBacklogItemAndSprintResult {
     dbBacklogItem: BacklogItemDataModel;
+    dbBacklogItemPart: BacklogItemPartDataModel;
     dbSprint: SprintDataModel;
 }
 
 /**
  * Finds Backlog Item in DB Sprint Backlog Items list.
- * @returns dbBacklogItem and dbSprint
+ * @returns dbBacklogItem, dbBacklogItemPart and dbSprint
  */
 export const filterAndReturnDbBacklogItemAndSprint = (
     sprintBacklogItemsWithNested,
@@ -74,7 +77,7 @@ export const filterAndReturnDbBacklogItemAndSprint = (
     const backlogItemPart: BacklogItemPartDataModel = (sprintBacklogItemWithNested as any).backlogitempart;
     const dbBacklogItem = (backlogItemPart as any).backlogitem as BacklogItemDataModel;
     const dbSprint = (sprintBacklogItemWithNested as any).sprint as SprintDataModel;
-    return { dbBacklogItem, dbSprint };
+    return { dbBacklogItem, dbBacklogItemPart: backlogItemPart, dbSprint };
 };
 
 export const fetchBacklogItemPartsMaxPartIndex = async (backlogItemId: string, transaction?: Transaction): Promise<number> => {
@@ -218,5 +221,40 @@ export const updateBacklogItemWithPartCount = async (
             totalParts: newTotalPartCount
         },
         options
+    );
+};
+
+export const moveIncompleteTasksToPart = async (
+    sourcePartId: string,
+    targetPartId: string,
+    transaction?: Transaction
+): Promise<void> => {
+    const partTasks = await BacklogItemPartTaskDataModel.findAll(
+        buildOptionsWithTransaction({ where: { backlogitempartId: sourcePartId } }, transaction)
+    );
+    const taskIds = partTasks.map((pt) => pt.backlogitemtaskId);
+    if (taskIds.length === 0) {
+        return;
+    }
+
+    const tasks = await BacklogItemTaskDataModel.findAll(
+        buildOptionsWithTransaction({ where: { id: { [Op.in]: taskIds } } }, transaction)
+    );
+    const incompleteTaskIds = tasks.filter((task) => task.status !== "D").map((task) => task.id);
+    if (incompleteTaskIds.length === 0) {
+        return;
+    }
+
+    await BacklogItemPartTaskDataModel.update(
+        { backlogitempartId: targetPartId },
+        buildOptionsWithTransaction(
+            {
+                where: {
+                    backlogitempartId: sourcePartId,
+                    backlogitemtaskId: { [Op.in]: incompleteTaskIds }
+                }
+            },
+            transaction
+        )
     );
 };
