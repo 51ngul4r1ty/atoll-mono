@@ -5,6 +5,7 @@
 
 // actions
 import { apiBffViewsPlan } from "../actions/apiBffViewsPlan";
+import { apiBffViewsSprint } from "../actions/apiBffViewsSprint";
 
 // selectors
 import { selectCurrentRoute } from "../selectors/routerSelectors";
@@ -13,12 +14,13 @@ import { selectCurrentRoute } from "../selectors/routerSelectors";
 import { StateTree } from "../reducers/rootReducer";
 
 // utils
-import { mapToRouteTemplate } from "./routeUtils";
+import { mapToRouteTemplate, parseCompareRouteParts } from "./routeUtils";
 import {
     BACKLOGITEM_VIEW_ROUTE,
     DEBUG_PBI_VIEW_ROUTE,
     HOME_VIEW_ROUTE,
     PLAN_VIEW_ROUTE,
+    PROJECT_SPRINT_VIEW_ROUTE,
     REVIEW_VIEW_ROUTE,
     SPRINT_VIEW_ROUTE
 } from "../constants/routes";
@@ -33,6 +35,13 @@ export const buildViewInitializationAction = (routePathName: string) => {
             return apiBffViewsPlan();
         }
         case SPRINT_VIEW_ROUTE: {
+            return null;
+        }
+        case PROJECT_SPRINT_VIEW_ROUTE: {
+            const parsed = parseCompareRouteParts(routePathName, PROJECT_SPRINT_VIEW_ROUTE);
+            if (parsed.matches && parsed.variables?.projectDisplayId && parsed.variables?.sprintDisplayId) {
+                return apiBffViewsSprint(parsed.variables.projectDisplayId, parsed.variables.sprintDisplayId);
+            }
             return null;
         }
         case REVIEW_VIEW_ROUTE: {

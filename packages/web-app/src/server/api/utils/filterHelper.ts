@@ -24,6 +24,7 @@ export interface ParamsFromRequest {
     backlogItemPartId?: string;
     backlogItemDisplayId?: string;
     projectDisplayId?: string;
+    sprintDisplayId?: string;
     taskId?: string;
 }
 
@@ -56,6 +57,10 @@ export const getParamsFromRequest = (req: Request): ParamsFromRequest => {
     const projectDisplayId = getParamFromRequest(req, "projectDisplayId");
     if (projectDisplayId) {
         result.projectDisplayId = projectDisplayId;
+    }
+    const sprintDisplayId = getParamFromRequest(req, "sprintDisplayId");
+    if (sprintDisplayId) {
+        result.sprintDisplayId = sprintDisplayId;
     }
     const taskId = getParamFromRequest(req, "taskId");
     if (taskId) {

@@ -108,3 +108,5 @@ export const getArchivedSprintCount = createSelector(
     [sprints],
     (sprints: SprintsState): number | null => sprints.archivedSprintCount
 );
+
+export const getSprintViewState = createSelector([sprints], (sprintsState: SprintsState) => sprintsState.sprintView);

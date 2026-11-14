@@ -24,3 +24,53 @@ export type SprintResourceItem = {
 export type SprintsServerResponse = ServerCollectionResponse<SprintResourceItem>;
 
 export type SprintServerResponse = ServerItemResponse<SprintResourceItem>;
+
+export type SprintViewSummaryItem = {
+    id: string;
+    name: string;
+    slug: string;
+    startdate: string;
+    finishdate: string;
+    status: string;
+};
+
+export type SprintViewTaskItem = {
+    id: string;
+    backlogItemPartId: string;
+    friendlyId: string | null;
+    title: string;
+    status: string | null;
+    hours: number | null;
+    assignedToUserId?: string | null;
+    startedAt: string | null;
+    finishedAt: string | null;
+    createdAt: string;
+    updatedAt: string;
+};
+
+export type SprintViewBacklogItem = {
+    id: string;
+    backlogItemPartId: string;
+    friendlyId: string | null;
+    type: string;
+    rolePhrase: string | null;
+    storyPhrase: string;
+    reasonPhrase: string;
+    estimate: number | null;
+    displayindex: number;
+    status: string;
+    tasks: SprintViewTaskItem[];
+};
+
+export type SprintViewEmptyReason = "NO_CURRENT_SPRINT" | "NO_NEXT_SPRINT" | null;
+
+export type SprintViewBffData = {
+    project: {
+        id: string;
+        name: string;
+    };
+    sprint: SprintResourceItem | null;
+    sprints: SprintViewSummaryItem[];
+    sprintBacklogItems: SprintViewBacklogItem[];
+    emptyReason: SprintViewEmptyReason;
+};

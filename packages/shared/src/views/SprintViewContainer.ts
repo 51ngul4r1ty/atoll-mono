@@ -1,32 +1,54 @@
 // externals
 import { connect } from "react-redux";
 import { Dispatch } from "redux";
+import { push } from "connected-react-router";
 
 // components
 import { SprintView, SprintViewDispatchProps, SprintViewStateProps } from "./SprintView";
 import { StateTree } from "../reducers/rootReducer";
 
+// actions
+import { apiBffViewsSprint } from "../actions/apiBffViewsSprint";
+
+// selectors
+import { getSprintViewState } from "../selectors/sprintSelectors";
+
 // utils
 import { isPlatformWindows } from "../utils/osUtils";
+import { encodeForUrl } from "../utils/urlUtils";
 
-const mapStateToProps = (state: StateTree): SprintViewStateProps => {
-    let result: SprintViewStateProps = {
+export interface SprintViewContainerOwnProps {
+    match?: {
+        params?: {
+            projectDisplayId?: string;
+            sprintDisplayId?: string;
+        };
+    };
+}
+
+const mapStateToProps = (state: StateTree, ownProps: SprintViewContainerOwnProps): SprintViewStateProps => {
+    const sprintViewState = getSprintViewState(state);
+    return {
         editMode: state.app.editMode,
         electronClient: state.app.electronClient,
-        showWindowTitleBar: !isPlatformWindows()
+        showWindowTitleBar: !isPlatformWindows(),
+        projectDisplayId: ownProps.match?.params?.projectDisplayId || null,
+        sprintDisplayId: ownProps.match?.params?.sprintDisplayId || null,
+        loading: sprintViewState?.loading || false,
+        error: sprintViewState?.error || null,
+        sprintViewData: sprintViewState?.data || null
     };
-    return result;
 };
 
 const mapDispatchToProps = (dispatch: Dispatch): SprintViewDispatchProps => {
-    return {};
+    return {
+        onLoaded: (projectDisplayId: string, sprintDisplayId: string) => {
+            dispatch(apiBffViewsSprint(projectDisplayId, sprintDisplayId));
+        },
+        onSelectSprint: (projectDisplayId: string, sprintSlug: string) => {
+            dispatch(push(`/project/${encodeForUrl(projectDisplayId)}/sprint/${encodeForUrl(sprintSlug)}`));
+        }
+    };
 };
-
-// const AppContainer = withRouter(
-//     connect(
-//         mapStateToProps,
-//         mapDispatchToProps
-//     )(App)
-// ); // withTranslation()<any>(App));
 
 export const SprintViewContainer = connect(mapStateToProps, mapDispatchToProps)(SprintView);

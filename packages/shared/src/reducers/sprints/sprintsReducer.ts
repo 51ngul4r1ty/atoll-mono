@@ -4,6 +4,11 @@ import { produce } from "immer";
 // interfaces/types
 import type { AnyFSA } from "../../types/reactHelperTypes";
 import type { ApiGetBffViewsPlanSuccessAction } from "../../actions/apiBffViewsPlan";
+import type {
+    ApiGetBffViewsSprintFailureAction,
+    ApiGetBffViewsSprintSuccessAction
+} from "../../actions/apiBffViewsSprint";
+import type { SprintViewBffData } from "@atoll/api-types";
 import type { ApiGetSprintBacklogItemsSuccessAction, ApiSplitSprintItemSuccessAction } from "../../actions/apiSprintBacklog";
 import {
     AddSprintAction,
@@ -61,6 +66,12 @@ import {
 } from "./sprintsReducerHelper";
 import * as logger from "../../utils/logger";
 
+export type SprintViewState = Readonly<{
+    loading: boolean;
+    error: string | null;
+    data: SprintViewBffData | null;
+}>;
+
 export type SprintsState = Readonly<{
     addedItems: SaveableSprint[];
     allItems: SprintWithSource[];
@@ -70,6 +81,7 @@ export type SprintsState = Readonly<{
     openedDetailMenuSprintId: string | null;
     originalData: OriginalSprintData;
     splitToNextSprintAvailable: boolean;
+    sprintView: SprintViewState;
     totalSprintCount: number | null;
 }>;
 
@@ -84,6 +96,11 @@ export const sprintsReducerInitialState = Object.freeze<SprintsState>({
         showPicker: SprintDetailShowingPicker.None
     },
     splitToNextSprintAvailable: false,
+    sprintView: {
+        loading: false,
+        error: null,
+        data: null
+    },
     totalSprintCount: null,
     archivedSprintCount: null
 });
@@ -113,6 +130,36 @@ export const sprintsReducer = (state: SprintsState = sprintsReducerInitialState,
                     item.id;
                 });
                 rebuildAllItems(draft);
+                return;
+            }
+            case ActionTypes.API_GET_BFF_VIEWS_SPRINT_REQUEST: {
+                draft.sprintView = {
+                    loading: true,
+                    error: null,
+                    data: draft.sprintView?.data || null
+                };
+                return;
+            }
+            case ActionTypes.API_GET_BFF_VIEWS_SPRINT_SUCCESS: {
+                const actionTyped = action as ApiGetBffViewsSprintSuccessAction;
+                draft.sprintView = {
+                    loading: false,
+                    error: null,
+                    data: actionTyped.payload.response.data
+                };
+                return;
+            }
+            case ActionTypes.API_GET_BFF_VIEWS_SPRINT_FAILURE: {
+                const actionTyped = action as ApiGetBffViewsSprintFailureAction;
+                const errorMessage =
+                    actionTyped.payload?.message ||
+                    actionTyped.payload?.error?.message ||
+                    "Unable to load sprint details.";
+                draft.sprintView = {
+                    loading: false,
+                    error: errorMessage,
+                    data: null
+                };
                 return;
             }
             case ActionTypes.API_GET_BFF_VIEWS_PLAN_SUCCESS: {

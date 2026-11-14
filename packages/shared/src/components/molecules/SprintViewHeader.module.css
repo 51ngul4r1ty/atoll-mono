@@ -1,0 +1,59 @@
+.sprintHeaderBar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1.25rem;
+    background-color: var(--panel-bg-color, #ffffff);
+    border-bottom: 1px solid var(--border-color, #d8dee4);
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.sprintIdentity {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.sprintSelect {
+    font-size: 1.1rem;
+    font-weight: 600;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.sprintSelect:hover,
+.sprintSelect:focus {
+    border-color: var(--border-color, #c4cdd5);
+}
+
+.dateRange {
+    font-size: 0.95rem;
+    color: var(--muted-text-color, #5c6670);
+}
+
+.timeline {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.timelineDot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #c4cdd5;
+}
+
+.timelineDotActive {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    border: 2px solid #2b3a4a;
+    background-color: #ffffff;
+}

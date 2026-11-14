@@ -3,7 +3,7 @@ import { StatusCodes } from "http-status-codes";
 import { FindOptions, Op, Transaction } from "sequelize";
 
 // libraries
-import { ApiBacklogItemPart, ApiBacklogItemTask, ApiSprint, isoDateStringToDate, Link } from "@atoll/shared";
+import { ApiBacklogItemPart, ApiBacklogItemTask, ApiSprint, isoDateStringToDate, Link, slugifySprintName } from "@atoll/shared";
 
 // consts/enums
 import {
@@ -328,4 +328,22 @@ export const fetchPartAndSprintInfoForBacklogItem = async (
     } catch (error) {
         return buildResponseFromCatchError(error);
     }
+};
+
+export const sprintByDisplayIdFetcher = async (projectId: string, sprintDisplayId: string): Promise<SprintResult> => {
+    const sprintsResult = await fetchSprints(projectId);
+    if (!("data" in sprintsResult)) {
+        return sprintsResult;
+    }
+    const normalizedTarget = sprintDisplayId.trim().toLowerCase();
+    const matchingSprint = sprintsResult.data.items.find(
+        (sprint) => slugifySprintName(sprint.name) === normalizedTarget || sprint.id.toLowerCase() === normalizedTarget
+    );
+    if (!matchingSprint) {
+        return {
+            status: StatusCodes.NOT_FOUND,
+            message: `Unable to find sprint "${sprintDisplayId}".`
+        };
+    }
+    return buildResponseWithItem(matchingSprint);
 };
