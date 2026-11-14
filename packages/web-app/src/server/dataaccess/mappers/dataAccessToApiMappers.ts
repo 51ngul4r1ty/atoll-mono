@@ -4,6 +4,7 @@ import {
     ApiBacklogItem,
     ApiBacklogItemInSprint,
     ApiBacklogItemPart,
+    ApiBacklogItemTask,
     ApiProductBacklogItem,
     ApiCounter,
     ApiProject,
@@ -79,6 +80,27 @@ export const mapDbToApiBacklogItemPart = (dbItem: any): ApiBacklogItemPart => {
         return dbItem;
     }
     return mapDbDataValuesToApiBacklogItemPart(dbItem.dataValues);
+};
+
+export const mapDbDataValuesToApiBacklogItemTask = (itemDataValues: any): ApiBacklogItemTask => {
+    const dataValueFieldsOnly = cloneWithoutNested(itemDataValues);
+    delete dataValueFieldsOnly.isNewRecord;
+    return {
+        ...dataValueFieldsOnly,
+        hours: convertDbFloatToNumber(itemDataValues.hours),
+        status: itemDataValues.status || "N",
+        createdAt: convertDateToApiDate(itemDataValues.createdAt),
+        finishedAt: convertDateToApiDate(itemDataValues.finishedAt),
+        startedAt: convertDateToApiDate(itemDataValues.startedAt),
+        updatedAt: convertDateToApiDate(itemDataValues.updatedAt)
+    };
+};
+
+export const mapDbToApiBacklogItemTask = (dbItem: any): ApiBacklogItemTask => {
+    if (!dbItem) {
+        return dbItem;
+    }
+    return mapDbDataValuesToApiBacklogItemTask(dbItem.dataValues);
 };
 
 export const mapDbToApiProductBacklogItem = (dbItem: any): ApiProductBacklogItem => {

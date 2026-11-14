@@ -13,6 +13,7 @@ import { ItemDetailButton } from "../buttons/ItemDetailButton";
 import { Pill } from "../../atoms/info/Pill";
 import { StatusAcceptedIcon, StatusDoneIcon, StatusInProgressIcon, StatusReleasedIcon } from "../../atoms/icons";
 import { StoryIcon } from "../../atoms/icons/StoryIcon";
+import { TaskIcon } from "../../atoms/icons/TaskIcon";
 
 // utils
 import { buildClassName } from "../../../utils/classNameBuilder";
@@ -104,7 +105,8 @@ export const fullStoryText = (rolePhrase: string, storyPhrase: string, reasonPhr
 export enum BacklogItemTypeEnum {
     None,
     Bug,
-    Story
+    Story,
+    Task
 }
 
 export interface BacklogItemCardStateProps {
@@ -272,7 +274,13 @@ export const InnerBacklogItemCard: React.FC<InnerBacklogItemCardProps> = (props)
                 </div>
                 <div className={css.backlogItemType}>
                     <div className={css.backlogItemIcon}>
-                        {props.itemType === BacklogItemTypeEnum.Story ? <StoryIcon invertColors /> : <IssueIcon invertColors />}
+                        {props.itemType === BacklogItemTypeEnum.Story ? (
+                            <StoryIcon invertColors />
+                        ) : props.itemType === BacklogItemTypeEnum.Task ? (
+                            <TaskIcon invertColors />
+                        ) : (
+                            <IssueIcon invertColors />
+                        )}
                     </div>
                     <div
                         className={css.backlogItemId}

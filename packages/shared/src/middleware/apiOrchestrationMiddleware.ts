@@ -12,11 +12,18 @@ import { StatusCodes } from "http-status-codes";
 import * as ActionTypes from "../actions/actionTypes";
 import { BacklogItemStatus } from "../types/backlogItemEnums";
 import { EditMode } from "../components/common/componentEnums";
-import { ResourceTypes } from "../reducers/apiLinksReducer";
+import { getLinkForItem, ResourceTypes } from "../reducers/apiLinksReducer";
 
 // interfaces/types
 import type { BacklogItemPart } from "../types/backlogItemPartTypes";
 import type { CancelEditBacklogItemPartAction, UpdateBacklogItemPartAction } from "../actions/backlogItemPartActions";
+import type {
+    CancelEditBacklogItemTaskAction,
+    DeleteBacklogItemTaskAction,
+    SaveNewBacklogItemTaskAction,
+    SubmitBulkAddBacklogItemTasksAction,
+    UpdateBacklogItemTaskAction
+} from "../actions/backlogItemTaskActions";
 import type { ExpandSprintPanelAction, SaveNewSprintAction, UpdateSprintAction } from "../actions/sprintActions";
 import type { StateTree } from "../reducers/rootReducer";
 import type { StoreTyped } from "../types/reduxHelperTypes";
@@ -78,6 +85,13 @@ import * as sprintBacklogSelectors from "../selectors/sprintBacklogSelectors";
 
 // utils
 import { apiGetBacklogItemPart, apiPatchBacklogItemPart } from "../actions/apiBacklogItemParts";
+import {
+    apiDeleteBacklogItemTask,
+    apiGetBacklogItemTask,
+    apiPostBacklogItemTask,
+    apiPostBacklogItemTasksBulk,
+    apiPutBacklogItemTask
+} from "../actions/apiBacklogItemTasks";
 import {
     apiGetProject,
     ApiGetProjectRouteToBacklogItemViewMeta,
@@ -208,6 +222,76 @@ export const apiOrchestrationMiddleware: Middleware<{}, StateTree> = (store: Sto
                     itemId
                 );
                 store.dispatch(apiPatchBacklogItemPart(backlogItemPart, payloadOverride));
+            }
+            break;
+        }
+        case ActionTypes.CANCEL_EDIT_BACKLOG_ITEM_TASK: {
+            const actionTyped = action as CancelEditBacklogItemTaskAction;
+            const taskId = actionTyped.payload.itemId;
+            const linkResult = getLinkForItem(state.apiLinks, ResourceTypes.BACKLOG_ITEM_TASK, "item", taskId);
+            const payloadOverride = linkResult.link
+                ? apiSelectors.buildApiPayloadBaseForResource(state, ResourceTypes.BACKLOG_ITEM_TASK, "item", taskId)
+                : {};
+            store.dispatch(apiGetBacklogItemTask(taskId, { payloadOverride }));
+            break;
+        }
+        case ActionTypes.UPDATE_BACKLOG_ITEM_TASK: {
+            const actionTyped = action as UpdateBacklogItemTaskAction;
+            const taskId = actionTyped.payload.id;
+            const task = backlogItemPartSelectors.getBacklogItemTaskById(state, taskId);
+            if (task) {
+                const linkResult = getLinkForItem(state.apiLinks, ResourceTypes.BACKLOG_ITEM_TASK, "item", taskId);
+                const payloadOverride = linkResult.link
+                    ? apiSelectors.buildApiPayloadBaseForResource(state, ResourceTypes.BACKLOG_ITEM_TASK, "item", taskId)
+                    : {};
+                store.dispatch(
+                    apiPutBacklogItemTask(
+                        {
+                            id: task.id,
+                            backlogItemId: task.backlogItemId,
+                            friendlyId: task.friendlyId,
+                            title: task.title,
+                            hours: task.hours,
+                            status: task.status,
+                            notes: task.notes
+                        },
+                        payloadOverride
+                    )
+                );
+            }
+            break;
+        }
+        case ActionTypes.DELETE_BACKLOG_ITEM_TASK: {
+            const actionTyped = action as DeleteBacklogItemTaskAction;
+            const taskId = actionTyped.payload.itemId;
+            const linkResult = getLinkForItem(state.apiLinks, ResourceTypes.BACKLOG_ITEM_TASK, "item", taskId);
+            const payloadOverride = linkResult.link
+                ? apiSelectors.buildApiPayloadBaseForResource(state, ResourceTypes.BACKLOG_ITEM_TASK, "item", taskId)
+                : {};
+            store.dispatch(apiDeleteBacklogItemTask(taskId, payloadOverride));
+            break;
+        }
+        case ActionTypes.SAVE_NEW_BACKLOG_ITEM_TASK: {
+            const actionTyped = action as SaveNewBacklogItemTaskAction;
+            const tempTaskId = actionTyped.payload.tempTaskId;
+            const task = backlogItemPartSelectors.getBacklogItemTaskById(state, tempTaskId);
+            const backlogItemId = task?.backlogItemId || state.backlogItems.currentItem?.id;
+            if (task && backlogItemId) {
+                const partId = backlogItemPartSelectors.getBacklogItemPartIdForTask(state, tempTaskId);
+                store.dispatch(apiPostBacklogItemTask(backlogItemId, task, partId, tempTaskId));
+            }
+            break;
+        }
+        case ActionTypes.SUBMIT_BULK_ADD_BACKLOG_ITEM_TASKS: {
+            const actionTyped = action as SubmitBulkAddBacklogItemTasksAction;
+            const { partId, text } = actionTyped.payload;
+            const titles = text
+                .split(/\r?\n/)
+                .map((line) => line.trim())
+                .filter((line) => line.length > 0);
+            const backlogItemId = state.backlogItems.currentItem?.id;
+            if (backlogItemId && titles.length > 0) {
+                store.dispatch(apiPostBacklogItemTasksBulk(backlogItemId, partId, titles));
             }
             break;
         }

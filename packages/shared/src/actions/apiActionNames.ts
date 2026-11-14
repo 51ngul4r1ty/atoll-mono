@@ -15,6 +15,13 @@ export const GET_PRODUCT_BACKLOG_ITEMS = "get-product-backlog-items";
 export const GET_BACKLOG_ITEM_PART = "get-backlog-item-part";
 export const PATCH_BACKLOG_ITEM_PART = "patch-backlog-item-part";
 
+export const GET_BACKLOG_ITEM_TASK = "get-backlog-item-task";
+export const POST_BACKLOG_ITEM_TASK = "add-backlog-item-task";
+export const POST_BACKLOG_ITEM_TASKS_BULK = "bulk-add-backlog-item-tasks";
+export const PUT_BACKLOG_ITEM_TASK = "update-backlog-item-task";
+export const PATCH_BACKLOG_ITEM_TASK = "patch-backlog-item-task";
+export const DELETE_BACKLOG_ITEM_TASK = "delete-backlog-item-task";
+
 export const GET_USER_PREFS = "get-user-prefs";
 export const PATCH_USER_PREFS = "patch-user-prefs";
 

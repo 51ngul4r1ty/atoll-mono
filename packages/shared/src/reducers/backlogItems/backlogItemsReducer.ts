@@ -3,6 +3,7 @@ import { Draft, produce } from "immer";
 
 // consts/enums
 import * as ActionTypes from "../../actions/actionTypes";
+import { BacklogItemStatus } from "../../types/backlogItemEnums";
 import { PushOperationType } from "../../types/pushEnums";
 import { PushState } from "../enums";
 
@@ -46,6 +47,26 @@ import type {
     ToggleBacklogItemPartDetailAction,
     UpdateBacklogItemPartAction
 } from "../../actions/backlogItemPartActions";
+import type {
+    AddNewBacklogItemTaskFormAction,
+    CancelEditBacklogItemTaskAction,
+    CancelUnsavedBacklogItemTaskAction,
+    EditBacklogItemTaskAction,
+    OpenBulkAddBacklogItemTasksFormAction,
+    ToggleBacklogItemTaskDetailAction,
+    UpdateBacklogItemTaskFieldsAction
+} from "../../actions/backlogItemTaskActions";
+import type {
+    ApiDeleteBacklogItemTaskSuccessAction,
+    ApiGetBacklogItemTaskSuccessAction,
+    ApiPostBacklogItemTaskFailureAction,
+    ApiPostBacklogItemTaskRequestAction,
+    ApiPostBacklogItemTaskSuccessAction,
+    ApiPostBacklogItemTasksBulkSuccessAction,
+    ApiPutBacklogItemTaskFailureAction,
+    ApiPutBacklogItemTaskRequestAction,
+    ApiPutBacklogItemTaskSuccessAction
+} from "../../actions/apiBacklogItemTasks";
 import type { ApiGetBacklogItemPartSuccessAction } from "../../actions/apiBacklogItemParts";
 import type { ApiSprint } from "../../types/apiModelTypes";
 import type { ApiSplitSprintItemSuccessAction } from "../../actions/apiSprintBacklog";
@@ -56,11 +77,15 @@ import * as backlogItemsSliceSelectors from "./backlogItemsSliceSelectors";
 // utils
 import {
     handleFetchedBacklogItem,
+    sortTasksByFriendlyId,
     turnOffEditModeForBacklogItemPart,
     updateBacklogItemFields,
     updateBacklogItemFieldsInItemsAndAddedItems,
     updateBacklogItemMilestoneInItemsAndAddedItems,
     updateCurrentItemPartById,
+    updateCurrentItemTaskById,
+    removeCurrentItemTaskById,
+    replaceCurrentItemTaskById,
     updateItemById,
     updateItemByInstanceId
 } from "./helpers/backlogItemsReducerHelper";
@@ -70,6 +95,7 @@ import { calcToggledOpenMenuItemId } from "../../utils/dropdownMenuUtils";
 import { isoDateStringToDate } from "../../utils/apiPayloadConverters";
 import { shouldHideDetailMenu } from "../../components/utils/itemDetailMenuUtils";
 import { mapApiItemToBacklogItemPart } from "../../mappers/backlogItemPartMappers";
+import { mapApiItemToBacklogItemTask } from "../../mappers/backlogItemTaskMappers";
 import { mapApiItemToSprint } from "../../mappers";
 import { handleReorderBacklogItem } from "./helpers/reorderBacklogItemHandler";
 import { rebuildAllItems } from "./helpers/allBacklogItemsRebuilder";
@@ -82,6 +108,9 @@ export const backlogItemsReducerInitialState = Object.freeze<BacklogItemsState>(
     items: [],
     openedDetailMenuBacklogItemId: null,
     openedDetailMenuBacklogItemPartId: null,
+    openedDetailMenuBacklogItemTaskId: null,
+    bulkAddTasksPartId: null,
+    bulkAddTasksSaving: false,
     pushedItems: [],
     selectedItemIds: [],
     currentItem: null,
@@ -315,13 +344,25 @@ export const backlogItemsReducer = (
                 if (hideMenu) {
                     draft.openedDetailMenuBacklogItemId = null;
                 }
+                const hideTaskMenu = shouldHideDetailMenu(
+                    parent?.dataClass,
+                    parent?.itemId,
+                    parent?.itemType,
+                    draft.openedDetailMenuBacklogItemTaskId
+                );
+                if (hideTaskMenu) {
+                    draft.openedDetailMenuBacklogItemTaskId = null;
+                }
                 return;
             }
             case ActionTypes.APP_KEYUP: {
-                if (draft.openedDetailMenuBacklogItemId) {
-                    const actionTyped = action as AppKeyUpAction;
-                    if (actionTyped.payload.keyCode === 27) {
+                const actionTyped = action as AppKeyUpAction;
+                if (actionTyped.payload.keyCode === 27) {
+                    if (draft.openedDetailMenuBacklogItemId) {
                         draft.openedDetailMenuBacklogItemId = null;
+                    }
+                    if (draft.openedDetailMenuBacklogItemTaskId) {
+                        draft.openedDetailMenuBacklogItemTaskId = null;
                     }
                 }
                 return;
@@ -389,6 +430,226 @@ export const backlogItemsReducer = (
                         finishedAt: backlogItemPart.finishedAt
                     };
                 });
+            }
+            case ActionTypes.TOGGLE_BACKLOG_ITEM_TASK_DETAIL: {
+                const actionTyped = action as ToggleBacklogItemTaskDetailAction;
+                const strictMode = actionTyped.payload.strictMode;
+                draft.openedDetailMenuBacklogItemTaskId = calcToggledOpenMenuItemId(
+                    draft.openedDetailMenuBacklogItemTaskId,
+                    actionTyped.payload.taskId,
+                    strictMode
+                );
+                return;
+            }
+            case ActionTypes.EDIT_BACKLOG_ITEM_TASK: {
+                const actionTyped = action as EditBacklogItemTaskAction;
+                updateCurrentItemTaskById(draft, actionTyped.payload.itemId, (task) => {
+                    task.editing = true;
+                });
+                draft.openedDetailMenuBacklogItemTaskId = null;
+                return;
+            }
+            case ActionTypes.CANCEL_EDIT_BACKLOG_ITEM_TASK: {
+                const actionTyped = action as CancelEditBacklogItemTaskAction;
+                updateCurrentItemTaskById(draft, actionTyped.payload.itemId, (task) => {
+                    task.editing = false;
+                    task.saving = false;
+                });
+                draft.openedDetailMenuBacklogItemTaskId = null;
+                return;
+            }
+            case ActionTypes.UPDATE_BACKLOG_ITEM_TASK_FIELDS: {
+                const actionTyped = action as UpdateBacklogItemTaskFieldsAction;
+                const payload = actionTyped.payload;
+                updateCurrentItemTaskById(draft, payload.id, (task) => {
+                    task.friendlyId = payload.friendlyId;
+                    task.title = payload.title;
+                    task.hours = payload.hours;
+                    task.status = payload.status;
+                    task.notes = payload.notes;
+                });
+                return;
+            }
+            case ActionTypes.API_PUT_BACKLOG_ITEM_TASK_REQUEST: {
+                const actionTyped = action as ApiPutBacklogItemTaskRequestAction;
+                const taskId = actionTyped.meta?.passthrough?.taskId || actionTyped.payload?.request?.id;
+                if (taskId) {
+                    updateCurrentItemTaskById(draft, taskId, (task) => {
+                        task.saving = true;
+                    });
+                }
+                return;
+            }
+            case ActionTypes.API_PUT_BACKLOG_ITEM_TASK_SUCCESS: {
+                const actionTyped = action as ApiPutBacklogItemTaskSuccessAction;
+                const apiTask = actionTyped.payload.response.data.item;
+                const mappedTask = mapApiItemToBacklogItemTask(apiTask);
+                updateCurrentItemTaskById(draft, apiTask.id, (task, partAndSprint) => {
+                    Object.assign(task, mappedTask, {
+                        editing: false,
+                        saving: false,
+                        saved: true
+                    });
+                    if (partAndSprint.tasks) {
+                        sortTasksByFriendlyId(partAndSprint.tasks);
+                    }
+                });
+                const updatedBacklogItem = actionTyped.payload.response.data.extra?.backlogItem;
+                if (updatedBacklogItem && draft.currentItem && draft.currentItem.id === updatedBacklogItem.id) {
+                    draft.currentItem.status = mapApiStatusToBacklogItem(updatedBacklogItem.status);
+                }
+                return;
+            }
+            case ActionTypes.API_PUT_BACKLOG_ITEM_TASK_FAILURE: {
+                const actionTyped = action as ApiPutBacklogItemTaskFailureAction;
+                const taskId = actionTyped.meta?.passthrough?.taskId;
+                if (taskId) {
+                    updateCurrentItemTaskById(draft, taskId, (task) => {
+                        task.saving = false;
+                    });
+                }
+                return;
+            }
+            case ActionTypes.API_GET_BACKLOG_ITEM_TASK_SUCCESS: {
+                const actionTyped = action as ApiGetBacklogItemTaskSuccessAction;
+                const apiTask = actionTyped.payload.response.data.item;
+                const mappedTask = mapApiItemToBacklogItemTask(apiTask);
+                updateCurrentItemTaskById(draft, apiTask.id, (task, partAndSprint) => {
+                    Object.assign(task, mappedTask, {
+                        editing: false,
+                        saving: false,
+                        saved: true
+                    });
+                    if (partAndSprint.tasks) {
+                        sortTasksByFriendlyId(partAndSprint.tasks);
+                    }
+                });
+                return;
+            }
+            case ActionTypes.API_DELETE_BACKLOG_ITEM_TASK_REQUEST: {
+                draft.openedDetailMenuBacklogItemTaskId = null;
+                return;
+            }
+            case ActionTypes.API_DELETE_BACKLOG_ITEM_TASK_SUCCESS: {
+                const actionTyped = action as ApiDeleteBacklogItemTaskSuccessAction;
+                const taskId = actionTyped.meta?.passthrough?.taskId || actionTyped.payload?.response?.data?.item?.id;
+                if (taskId) {
+                    removeCurrentItemTaskById(draft, taskId);
+                }
+                return;
+            }
+            case ActionTypes.ADD_NEW_BACKLOG_ITEM_TASK_FORM: {
+                const actionTyped = action as AddNewBacklogItemTaskFormAction;
+                const partId = actionTyped.payload.partId;
+                const partAndSprint = draft.currentItemPartsAndSprints.find((item) => item.part.id === partId);
+                if (partAndSprint) {
+                    if (!partAndSprint.tasks) {
+                        partAndSprint.tasks = [];
+                    }
+                    const tempId = `new-task-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+                    partAndSprint.tasks.push({
+                        id: tempId,
+                        backlogItemId: draft.currentItem?.id || "",
+                        friendlyId: "",
+                        title: "",
+                        hours: null,
+                        status: BacklogItemStatus.NotStarted,
+                        notes: null,
+                        startedAt: null,
+                        finishedAt: null,
+                        saved: false,
+                        saving: false,
+                        editing: true
+                    });
+                }
+                draft.openedDetailMenuBacklogItemTaskId = null;
+                return;
+            }
+            case ActionTypes.CANCEL_UNSAVED_BACKLOG_ITEM_TASK: {
+                const actionTyped = action as CancelUnsavedBacklogItemTaskAction;
+                removeCurrentItemTaskById(draft, actionTyped.payload.tempTaskId);
+                return;
+            }
+            case ActionTypes.API_POST_BACKLOG_ITEM_TASK_REQUEST: {
+                const actionTyped = action as ApiPostBacklogItemTaskRequestAction;
+                const tempTaskId = actionTyped.meta?.passthrough?.tempTaskId;
+                if (tempTaskId) {
+                    updateCurrentItemTaskById(draft, tempTaskId, (task) => {
+                        task.saving = true;
+                    });
+                }
+                return;
+            }
+            case ActionTypes.API_POST_BACKLOG_ITEM_TASK_SUCCESS: {
+                const actionTyped = action as ApiPostBacklogItemTaskSuccessAction;
+                const tempTaskId = actionTyped.meta?.passthrough?.tempTaskId;
+                const apiTask = actionTyped.payload.response.data.item;
+                const mappedTask = mapApiItemToBacklogItemTask(apiTask);
+                if (tempTaskId) {
+                    replaceCurrentItemTaskById(draft, tempTaskId, {
+                        ...mappedTask,
+                        editing: false,
+                        saving: false,
+                        saved: true
+                    });
+                }
+                return;
+            }
+            case ActionTypes.API_POST_BACKLOG_ITEM_TASK_FAILURE: {
+                const actionTyped = action as ApiPostBacklogItemTaskFailureAction;
+                const tempTaskId = actionTyped.meta?.passthrough?.tempTaskId;
+                if (tempTaskId) {
+                    updateCurrentItemTaskById(draft, tempTaskId, (task) => {
+                        task.saving = false;
+                    });
+                }
+                return;
+            }
+            case ActionTypes.OPEN_BULK_ADD_BACKLOG_ITEM_TASKS_FORM: {
+                const actionTyped = action as OpenBulkAddBacklogItemTasksFormAction;
+                draft.bulkAddTasksPartId = actionTyped.payload.partId;
+                draft.bulkAddTasksSaving = false;
+                draft.openedDetailMenuBacklogItemTaskId = null;
+                return;
+            }
+            case ActionTypes.CANCEL_BULK_ADD_BACKLOG_ITEM_TASKS_FORM: {
+                draft.bulkAddTasksPartId = null;
+                draft.bulkAddTasksSaving = false;
+                return;
+            }
+            case ActionTypes.API_POST_BACKLOG_ITEM_TASKS_BULK_REQUEST: {
+                draft.bulkAddTasksSaving = true;
+                return;
+            }
+            case ActionTypes.API_POST_BACKLOG_ITEM_TASKS_BULK_FAILURE: {
+                draft.bulkAddTasksSaving = false;
+                return;
+            }
+            case ActionTypes.API_POST_BACKLOG_ITEM_TASKS_BULK_SUCCESS: {
+                const actionTyped = action as ApiPostBacklogItemTasksBulkSuccessAction;
+                const partId = actionTyped.meta?.passthrough?.partId;
+                const apiItems = actionTyped.payload?.response?.data?.items || [];
+                const partAndSprint = partId
+                    ? draft.currentItemPartsAndSprints.find((item) => item.part.id === partId)
+                    : draft.currentItemPartsAndSprints[draft.currentItemPartsAndSprints.length - 1];
+                if (partAndSprint) {
+                    if (!partAndSprint.tasks) {
+                        partAndSprint.tasks = [];
+                    }
+                    apiItems.forEach((apiTask) => {
+                        const mappedTask = mapApiItemToBacklogItemTask(apiTask);
+                        partAndSprint.tasks.push({
+                            ...mappedTask,
+                            editing: false,
+                            saving: false,
+                            saved: true
+                        });
+                    });
+                    sortTasksByFriendlyId(partAndSprint.tasks as any);
+                }
+                draft.bulkAddTasksPartId = null;
+                draft.bulkAddTasksSaving = false;
+                return;
             }
             case ActionTypes.REORDER_BACKLOG_ITEM: {
                 handleReorderBacklogItem(action, draft);
@@ -487,13 +748,25 @@ export const backlogItemsReducer = (
                     };
                     return result;
                 };
-                draft.currentItemPartsAndSprints = partsAndSprints.map((item) => ({
-                    part: mapApiItemToBacklogItemPart(item.part),
-                    sprint: buildSprintFromApiItem(item.sprint),
-                    state: {
-                        editable: false
-                    }
-                }));
+                draft.currentItemPartsAndSprints = partsAndSprints.map((item) => {
+                    const mappedTasks = (item.tasks || []).map((apiTask) => ({
+                        ...mapApiItemToBacklogItemTask(apiTask),
+                        editing: false,
+                        saving: false,
+                        saved: true
+                    }));
+                    mappedTasks.sort((a, b) =>
+                        (a.friendlyId || "").localeCompare(b.friendlyId || "", undefined, { numeric: true })
+                    );
+                    return {
+                        part: mapApiItemToBacklogItemPart(item.part),
+                        sprint: buildSprintFromApiItem(item.sprint),
+                        tasks: mappedTasks,
+                        state: {
+                            editable: false
+                        }
+                    };
+                });
                 draft.currentItem = {
                     acceptanceCriteria: backlogItem.acceptanceCriteria,
                     notes: backlogItem.notes,

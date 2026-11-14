@@ -1,5 +1,6 @@
 // resource names
 export const BACKLOG_ITEM_PART_RESOURCE_NAME = "backlog-item-parts";
+export const BACKLOG_ITEM_TASK_RESOURCE_NAME = "tasks";
 export const PRODUCT_BACKLOG_ITEM_RESOURCE_NAME = "product-backlog-items";
 export const BACKLOG_ITEM_RESOURCE_NAME = "backlog-items";
 export const PROJECT_RESOURCE_NAME = "projects";

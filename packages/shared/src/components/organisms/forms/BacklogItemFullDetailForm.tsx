@@ -30,6 +30,7 @@ export type BacklogItemFullDetailFormStateProps = BacklogItemEditableFields & {
     className?: string;
     editable?: boolean;
     openedDetailMenuBacklogItemPartId: string;
+    openedDetailMenuBacklogItemTaskId?: string | null;
     parts: BacklogItemPartForSplitForm[];
     saved: boolean;
     strictMode: boolean;
@@ -317,6 +318,7 @@ export const BacklogItemFullDetailForm: React.FC<BacklogItemFullDetailFormProps>
             <BacklogItemPartPanel
                 key={partIndex}
                 editable={part.editable}
+                formEditable={props.editable}
                 expanded={part.expanded}
                 partId={part.id}
                 partIndex={partIndex}
@@ -324,6 +326,9 @@ export const BacklogItemFullDetailForm: React.FC<BacklogItemFullDetailFormProps>
                 sprintName={part.allocatedSprintName}
                 points={part.points}
                 percentage={part.percentage}
+                tasks={part.tasks}
+                openedDetailMenuBacklogItemTaskId={props.openedDetailMenuBacklogItemTaskId}
+                strictMode={props.strictMode}
                 onPointsUpdate={(value: string) => props.onPartPointsUpdate(part.id, value)}
                 hasDetails={props.editable}
                 showDetailMenu={showDetailMenu}

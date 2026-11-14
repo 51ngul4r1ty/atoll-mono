@@ -3,10 +3,15 @@ import { StatusCodes } from "http-status-codes";
 import { FindOptions, Op, Transaction } from "sequelize";
 
 // libraries
-import { ApiBacklogItemPart, ApiSprint, isoDateStringToDate, Link } from "@atoll/shared";
+import { ApiBacklogItemPart, ApiBacklogItemTask, ApiSprint, isoDateStringToDate, Link } from "@atoll/shared";
 
 // consts/enums
-import { BACKLOG_ITEM_PART_RESOURCE_NAME, SPRINT_BACKLOG_CHILD_RESOURCE_NAME, SPRINT_RESOURCE_NAME } from "../../../resourceNames";
+import {
+    BACKLOG_ITEM_PART_RESOURCE_NAME,
+    BACKLOG_ITEM_TASK_RESOURCE_NAME,
+    SPRINT_BACKLOG_CHILD_RESOURCE_NAME,
+    SPRINT_RESOURCE_NAME
+} from "../../../resourceNames";
 
 // data access
 import {
@@ -17,7 +22,9 @@ import {
 import { SprintDataModel } from "../../../dataaccess/models/SprintDataModel";
 import { SprintBacklogItemPartDataModel } from "../../../dataaccess/models/SprintBacklogItemPartDataModel";
 import { BacklogItemPartDataModel } from "../../../dataaccess/models/BacklogItemPartDataModel";
+import { BacklogItemPartTaskDataModel } from "../../../dataaccess/models/BacklogItemPartTaskDataModel";
 import { BacklogItemDataModel } from "../../../dataaccess/models/BacklogItemDataModel";
+import { BacklogItemTaskDataModel } from "../../../dataaccess/models/BacklogItemTaskDataModel";
 
 // utils
 import { buildLink, buildSelfLink, buildSimpleLink } from "../../../utils/linkBuilder";
@@ -32,6 +39,7 @@ import {
 } from "../../utils/responseBuilder";
 import {
     mapDbToApiBacklogItemPart,
+    mapDbToApiBacklogItemTask,
     mapDbToApiSprint,
     mapDbToApiSprintBacklogItem
 } from "../../../dataaccess/mappers/dataAccessToApiMappers";
@@ -46,6 +54,7 @@ export type SprintResult = SprintItemResult | RestApiErrorResult;
 export type PartAndSprintInfoForBacklogItem = {
     sprint: ApiSprint;
     backlogItemPart: ApiBacklogItemPart;
+    backlogItemTasks?: ApiBacklogItemTask[];
 };
 export type PartAndSprintInfoForBacklogItemItemResult = RestApiCollectionResult<PartAndSprintInfoForBacklogItem>;
 export type PartAndSprintInfoForBacklogItemsResult = PartAndSprintInfoForBacklogItemItemResult | RestApiErrorResult;
@@ -218,19 +227,65 @@ export const fetchPartAndSprintInfoForBacklogItem = async (
         const items: PartAndSprintInfoForBacklogItem[] = [];
         const sprintResourceBasePath = `/api/v1/${SPRINT_RESOURCE_NAME}/`;
         const backlogItemPartResourceBasePath = `/api/v1/${BACKLOG_ITEM_PART_RESOURCE_NAME}/`;
-        const dbBacklogItemParts = dbBacklogItem[DB_INCLUDE_ALIAS_BACKLOGITEMPARTS];
+        const backlogItemTaskResourceBasePath = `/api/v1/${BACKLOG_ITEM_TASK_RESOURCE_NAME}/`;
+        const dbBacklogItemParts: BacklogItemPartDataModel[] = dbBacklogItem[DB_INCLUDE_ALIAS_BACKLOGITEMPARTS] || [];
+
+        const partIds = dbBacklogItemParts.map((part) => part.id);
+        const allDbTasksForBacklogItem = await BacklogItemTaskDataModel.findAll(
+            buildOptionsWithTransaction({ where: { backlogitemId: backlogItemId } }, transaction)
+        );
+        const dbPartTaskLinks =
+            partIds.length > 0
+                ? await BacklogItemPartTaskDataModel.findAll(
+                      buildOptionsWithTransaction({ where: { backlogitempartId: { [Op.in]: partIds } } }, transaction)
+                  )
+                : [];
+
+        const apiTasksById = new Map<string, ApiBacklogItemTask>();
+        allDbTasksForBacklogItem.forEach((dbTask) => {
+            const taskWithoutLinks = mapDbToApiBacklogItemTask(dbTask);
+            apiTasksById.set(taskWithoutLinks.id, {
+                ...taskWithoutLinks,
+                links: [buildSelfLink(taskWithoutLinks, backlogItemTaskResourceBasePath)]
+            });
+        });
+
+        const taskIdsByPartId = new Map<string, string[]>();
+        const linkedTaskIds = new Set<string>();
+        dbPartTaskLinks.forEach((link) => {
+            if (!taskIdsByPartId.has(link.backlogitempartId)) {
+                taskIdsByPartId.set(link.backlogitempartId, []);
+            }
+            taskIdsByPartId.get(link.backlogitempartId).push(link.backlogitemtaskId);
+            linkedTaskIds.add(link.backlogitemtaskId);
+        });
+
+        const sortTasksByFriendlyId = (tasks: ApiBacklogItemTask[]) => {
+            tasks.sort((a, b) => (a.friendlyId || "").localeCompare(b.friendlyId || "", undefined, { numeric: true }));
+        };
+
         dbBacklogItemParts.forEach((dbBacklogItemPart) => {
             const backlogItemPartWithoutLinks = mapDbToApiBacklogItemPart(dbBacklogItemPart);
             const backlogItemPart: ApiBacklogItemPart = {
                 ...backlogItemPartWithoutLinks,
                 links: [buildSelfLink(backlogItemPartWithoutLinks, backlogItemPartResourceBasePath)]
             };
+            const partTaskIds = taskIdsByPartId.get(dbBacklogItemPart.id) || [];
+            const backlogItemTasks: ApiBacklogItemTask[] = [];
+            partTaskIds.forEach((taskId) => {
+                const task = apiTasksById.get(taskId);
+                if (task) {
+                    backlogItemTasks.push(task);
+                }
+            });
+            sortTasksByFriendlyId(backlogItemTasks);
             const dbSprintBacklogItems = dbBacklogItemPart[DB_INCLUDE_ALIAS_SPRINTBACKLOGITEMS];
             const backlogItemCount = dbSprintBacklogItems?.length || 0;
             if (!backlogItemCount) {
                 items.push({
                     sprint: null,
-                    backlogItemPart
+                    backlogItemPart,
+                    backlogItemTasks
                 });
             } else {
                 dbSprintBacklogItems.forEach((dbSprintBacklogItem) => {
@@ -248,12 +303,25 @@ export const fetchPartAndSprintInfoForBacklogItem = async (
                         };
                         items.push({
                             sprint,
-                            backlogItemPart
+                            backlogItemPart,
+                            backlogItemTasks
                         });
                     }
                 });
             }
         });
+
+        const unlinkedTasks: ApiBacklogItemTask[] = [];
+        apiTasksById.forEach((task, taskId) => {
+            if (!linkedTaskIds.has(taskId)) {
+                unlinkedTasks.push(task);
+            }
+        });
+        if (unlinkedTasks.length > 0 && items.length > 0) {
+            const targetItem = items[items.length - 1];
+            targetItem.backlogItemTasks = [...(targetItem.backlogItemTasks || []), ...unlinkedTasks];
+            sortTasksByFriendlyId(targetItem.backlogItemTasks);
+        }
 
         const result: PartAndSprintInfoForBacklogItemItemResult = buildResponseWithItems(items);
         return result;

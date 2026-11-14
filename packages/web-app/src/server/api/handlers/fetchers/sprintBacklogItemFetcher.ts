@@ -33,6 +33,7 @@ import {
     mapDbBacklogPartsWithSprintItemsToApiBacklogItemInSprint,
     mapDbSprintBacklogWithNestedToApiBacklogItemInSprint
 } from "../../../dataaccess/mappers/dataAccessToApiMappers";
+import { buildSprintBacklogItemFindOptionsIncludeForNested } from "../helpers/backlogItemHelper";
 
 export type SprintBacklogItemsResult = RestApiCollectionResult<ApiBacklogItemInSprint>;
 export type SprintBacklogItemResult = RestApiItemResult<ApiBacklogItemInSprint>;
@@ -45,7 +46,7 @@ export const fetchSprintBacklogItemsWithLinks = async (sprintId: string | null):
         const options = buildOptionsFromParams({ sprintId });
         const sprintBacklogs = await SprintBacklogItemPartDataModel.findAll({
             ...options,
-            include: { all: true, nested: true },
+            include: buildSprintBacklogItemFindOptionsIncludeForNested(),
             order: [["displayindex", "ASC"]]
         });
         const items = sprintBacklogs.map((item) => {
@@ -109,7 +110,7 @@ export const fetchSprintBacklogItemPartWithLinks = async (
         const options = buildOptionsFromParams({ sprintId, backlogitempartId: backlogItemPartId });
         const sprintBacklogItems = await SprintBacklogItemPartDataModel.findAll({
             ...options,
-            include: { all: true, nested: true }
+            include: buildSprintBacklogItemFindOptionsIncludeForNested()
         });
         if (!sprintBacklogItems.length) {
             return {

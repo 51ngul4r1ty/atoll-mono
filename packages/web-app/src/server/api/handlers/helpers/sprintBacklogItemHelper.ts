@@ -33,7 +33,11 @@ import {
 import { handleSprintStatUpdate } from "../updaters/sprintStatUpdater";
 import { buildOptionsFromParams, buildOptionsWithTransaction } from "../../utils/sequelizeHelper";
 import { addIdToBody } from "../../utils/uuidHelper";
-import { buildBacklogItemFindOptionsIncludeForNested, computeUnallocatedPointsUsingDbObjs } from "./backlogItemHelper";
+import {
+    buildBacklogItemFindOptionsIncludeForNested,
+    buildSprintBacklogItemFindOptionsIncludeForNested,
+    computeUnallocatedPointsUsingDbObjs
+} from "./backlogItemHelper";
 
 export const fetchSprintBacklogItemsForBacklogItemWithNested = async (
     sprintId: string,
@@ -43,7 +47,7 @@ export const fetchSprintBacklogItemsForBacklogItemWithNested = async (
     const options = buildOptionsWithTransaction(
         {
             where: { sprintId },
-            include: { all: true, nested: true }
+            include: buildSprintBacklogItemFindOptionsIncludeForNested(true)
         },
         transaction
     );

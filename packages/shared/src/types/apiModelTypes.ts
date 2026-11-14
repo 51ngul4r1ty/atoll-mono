@@ -40,6 +40,13 @@ export type StandardNamedItem = StandardItem & ItemWithName;
  * N: Not Started
  * P: In Progress
  * D: Done
+ */
+export type ApiBacklogItemTaskStatus = "N" | "P" | "D";
+
+/**
+ * N: Not Started
+ * P: In Progress
+ * D: Done
  * A: Accepted
  * R: Released
  */
@@ -182,6 +189,17 @@ export type ApiBacklogItemPart = StandardItem & {
     startedAt: ISODateString | null;
     finishedAt: ISODateString | null;
     status: ApiBacklogItemStatus | null;
+};
+
+export type ApiBacklogItemTask = StandardItem & {
+    friendlyId: string | null;
+    title: string;
+    backlogitemId: string;
+    hours: number | null;
+    status: ApiBacklogItemTaskStatus | null;
+    notes: string | null;
+    startedAt: ISODateString | null;
+    finishedAt: ISODateString | null;
 };
 
 export type ApiBacklogItemInSprint = ApiBacklogItem & {

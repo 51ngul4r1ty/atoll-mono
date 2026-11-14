@@ -37,6 +37,7 @@ export interface BacklogItemViewStateProps {
     friendlyId: string;
     id: string;
     openedDetailMenuBacklogItemPartId: string | null;
+    openedDetailMenuBacklogItemTaskId: string | null;
     parts: BacklogItemPartForSplitForm[];
     projectDisplayId: string;
     reasonPhrase: string;
@@ -94,6 +95,7 @@ export const BacklogItemView: React.FC<BacklogItemViewProps> = (props) => {
                 parts={props.parts}
                 strictMode={props.strictMode}
                 openedDetailMenuBacklogItemPartId={props.openedDetailMenuBacklogItemPartId}
+                openedDetailMenuBacklogItemTaskId={props.openedDetailMenuBacklogItemTaskId}
                 onDataUpdate={(fields) => {
                     dispatch(updateCurrentBacklogItemFields(fields));
                 }}

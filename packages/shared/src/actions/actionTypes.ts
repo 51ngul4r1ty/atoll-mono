@@ -75,6 +75,32 @@ export const API_PATCH_BACKLOG_ITEM_PART_SUCCESS = buildSuccessActionName(Names.
 export const API_PATCH_BACKLOG_ITEM_PART_FAILURE = buildFailureActionName(Names.PATCH_BACKLOG_ITEM_PART);
 // #endregion
 
+// #region Backlog Item Task Resource
+export const API_GET_BACKLOG_ITEM_TASK_REQUEST = buildRequestActionName(Names.GET_BACKLOG_ITEM_TASK);
+export const API_GET_BACKLOG_ITEM_TASK_SUCCESS = buildSuccessActionName(Names.GET_BACKLOG_ITEM_TASK);
+export const API_GET_BACKLOG_ITEM_TASK_FAILURE = buildFailureActionName(Names.GET_BACKLOG_ITEM_TASK);
+
+export const API_POST_BACKLOG_ITEM_TASK_REQUEST = buildRequestActionName(Names.POST_BACKLOG_ITEM_TASK);
+export const API_POST_BACKLOG_ITEM_TASK_SUCCESS = buildSuccessActionName(Names.POST_BACKLOG_ITEM_TASK);
+export const API_POST_BACKLOG_ITEM_TASK_FAILURE = buildFailureActionName(Names.POST_BACKLOG_ITEM_TASK);
+
+export const API_POST_BACKLOG_ITEM_TASKS_BULK_REQUEST = buildRequestActionName(Names.POST_BACKLOG_ITEM_TASKS_BULK);
+export const API_POST_BACKLOG_ITEM_TASKS_BULK_SUCCESS = buildSuccessActionName(Names.POST_BACKLOG_ITEM_TASKS_BULK);
+export const API_POST_BACKLOG_ITEM_TASKS_BULK_FAILURE = buildFailureActionName(Names.POST_BACKLOG_ITEM_TASKS_BULK);
+
+export const API_PUT_BACKLOG_ITEM_TASK_REQUEST = buildRequestActionName(Names.PUT_BACKLOG_ITEM_TASK);
+export const API_PUT_BACKLOG_ITEM_TASK_SUCCESS = buildSuccessActionName(Names.PUT_BACKLOG_ITEM_TASK);
+export const API_PUT_BACKLOG_ITEM_TASK_FAILURE = buildFailureActionName(Names.PUT_BACKLOG_ITEM_TASK);
+
+export const API_PATCH_BACKLOG_ITEM_TASK_REQUEST = buildRequestActionName(Names.PATCH_BACKLOG_ITEM_TASK);
+export const API_PATCH_BACKLOG_ITEM_TASK_SUCCESS = buildSuccessActionName(Names.PATCH_BACKLOG_ITEM_TASK);
+export const API_PATCH_BACKLOG_ITEM_TASK_FAILURE = buildFailureActionName(Names.PATCH_BACKLOG_ITEM_TASK);
+
+export const API_DELETE_BACKLOG_ITEM_TASK_REQUEST = buildRequestActionName(Names.DELETE_BACKLOG_ITEM_TASK);
+export const API_DELETE_BACKLOG_ITEM_TASK_SUCCESS = buildSuccessActionName(Names.DELETE_BACKLOG_ITEM_TASK);
+export const API_DELETE_BACKLOG_ITEM_TASK_FAILURE = buildFailureActionName(Names.DELETE_BACKLOG_ITEM_TASK);
+// #endregion
+
 // #region Backlog Item Ranks Resource Collection
 export const API_GET_BACKLOG_ITEM_RANKS_REQUEST = buildRequestActionName(Names.GET_PRODUCT_BACKLOG_ITEMS);
 export const API_GET_BACKLOG_ITEM_RANKS_SUCCESS = buildSuccessActionName(Names.GET_PRODUCT_BACKLOG_ITEMS);
@@ -202,6 +228,19 @@ export const EDIT_BACKLOG_ITEM_PART = "app/edit:backlog-item-part";
 
 export const CANCEL_EDIT_BACKLOG_ITEM_PART = "app/cancel-edit:backlog-item-part";
 export const UPDATE_BACKLOG_ITEM_PART = "app/update:backlog-item-part";
+
+export const TOGGLE_BACKLOG_ITEM_TASK_DETAIL = "app/toggle:backlog-item-task-detail";
+export const EDIT_BACKLOG_ITEM_TASK = "app/edit:backlog-item-task";
+export const CANCEL_EDIT_BACKLOG_ITEM_TASK = "app/cancel-edit:backlog-item-task";
+export const UPDATE_BACKLOG_ITEM_TASK = "app/update:backlog-item-task";
+export const UPDATE_BACKLOG_ITEM_TASK_FIELDS = "app/update:backlog-item-task-fields";
+export const DELETE_BACKLOG_ITEM_TASK = "app/delete:backlog-item-task";
+export const ADD_NEW_BACKLOG_ITEM_TASK_FORM = "app/add-new:backlog-item-task-form";
+export const SAVE_NEW_BACKLOG_ITEM_TASK = "app/save-new:backlog-item-task";
+export const CANCEL_UNSAVED_BACKLOG_ITEM_TASK = "app/cancel-unsaved:backlog-item-task";
+export const OPEN_BULK_ADD_BACKLOG_ITEM_TASKS_FORM = "app/open:bulk-add-backlog-item-tasks-form";
+export const CANCEL_BULK_ADD_BACKLOG_ITEM_TASKS_FORM = "app/cancel:bulk-add-backlog-item-tasks-form";
+export const SUBMIT_BULK_ADD_BACKLOG_ITEM_TASKS = "app/submit:bulk-add-backlog-item-tasks";
 
 export const BACKLOG_ITEM_ID_CLICK = "app/click:backlog-item-id";
 

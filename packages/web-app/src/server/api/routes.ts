@@ -7,6 +7,7 @@ import auth from "../middleware/auth";
 // consts/enums
 import {
     BACKLOG_ITEM_PART_RESOURCE_NAME,
+    BACKLOG_ITEM_TASK_RESOURCE_NAME,
     PRODUCT_BACKLOG_ITEM_RESOURCE_NAME,
     BACKLOG_ITEM_RESOURCE_NAME,
     PROJECT_RESOURCE_NAME,
@@ -64,6 +65,15 @@ import {
     projectsGetHandler
 } from "./handlers/projects";
 import { backlogItemPartGetHandler, backlogItemPartPatchHandler } from "./handlers/backlogItemParts";
+import {
+    backlogItemTaskDeleteHandler,
+    backlogItemTaskGetHandler,
+    backlogItemTaskPatchHandler,
+    backlogItemTaskPutHandler,
+    backlogItemTasksBulkPostHandler,
+    backlogItemTasksGetHandler,
+    backlogItemTasksPostHandler
+} from "./handlers/backlogItemTasks";
 import {
     milestonesGetHandler,
     milestonePostHandler,
@@ -179,6 +189,24 @@ setupRoutes(router, `/${PROJECTS}/:projectId/${MILESTONES}`, {
     setupRoutes(router, `/${BACKLOG_ITEMS}/:backlogItemId/${MILESTONES}`, {
         get: backlogItemMilestonesGetHandler,
         put: backlogItemMilestonesPutHandler
+    });
+
+    setupRoutes(router, `/${BACKLOG_ITEMS}/:backlogItemId/${BACKLOG_ITEM_TASK_RESOURCE_NAME}`, {
+        get: backlogItemTasksGetHandler,
+        post: backlogItemTasksPostHandler
+    });
+
+    router.post(`/${BACKLOG_ITEMS}/:backlogItemId/${BACKLOG_ITEM_TASK_RESOURCE_NAME}/bulk`, auth, backlogItemTasksBulkPostHandler);
+}
+
+{
+    const BACKLOG_ITEM_TASKS = BACKLOG_ITEM_TASK_RESOURCE_NAME;
+
+    setupRoutes(router, `/${BACKLOG_ITEM_TASKS}/:taskId`, {
+        get: backlogItemTaskGetHandler,
+        put: backlogItemTaskPutHandler,
+        patch: backlogItemTaskPatchHandler,
+        delete: backlogItemTaskDeleteHandler
     });
 }
 

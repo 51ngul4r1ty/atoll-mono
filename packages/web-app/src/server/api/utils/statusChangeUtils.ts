@@ -2,8 +2,10 @@
 import {
     ApiBacklogItem,
     ApiBacklogItemPart,
+    ApiBacklogItemTask,
     cloneApiBacklogItem,
     cloneApiBacklogItemPart,
+    cloneApiBacklogItemTask,
     dateToIsoDateString,
     hasBacklogItemAtLeastBeenAccepted,
     hasBacklogItemAtLeastBeenFinished,
@@ -108,6 +110,48 @@ export const getUpdatedBacklogItemPartWhenStatusChanges = (
     }
     return {
         backlogItemPart: result,
+        changed
+    };
+};
+
+const cloneApiBacklogItemTaskIfChanged = (changed: boolean, currentResult: ApiBacklogItemTask): ApiBacklogItemTask => {
+    return changed ? cloneApiBacklogItemTask(currentResult) : currentResult;
+};
+
+export type UpdatedBacklogItemTaskResult = {
+    backlogItemTask: ApiBacklogItemTask;
+    changed: boolean;
+};
+
+/**
+ * Return an updated backlog item task if the status has changed.
+ * @param originalItem backlog item task before changes.
+ * @param newItem backlog item task after changes.
+ * @returns backlog item task with dates updated based on status change.
+ */
+export const getUpdatedBacklogItemTaskWhenStatusChanges = (
+    originalItem: ApiBacklogItemTask,
+    newItem: ApiBacklogItemTask
+): UpdatedBacklogItemTaskResult => {
+    let result = newItem;
+    const originalItemToUse = !originalItem ? ({} as Partial<ApiBacklogItemTask>) : originalItem;
+    let changed = false;
+    if (originalItemToUse.status !== result.status) {
+        const statusTyped = mapApiStatusToBacklogItem(result.status);
+        const nowIsoDateString = dateToIsoDateString(timeNow());
+        if (hasBacklogItemAtLeastBeenFinished(statusTyped) && !result.finishedAt) {
+            result = cloneApiBacklogItemTaskIfChanged(changed, result);
+            result.finishedAt = nowIsoDateString;
+            changed = true;
+        }
+        if (hasBacklogItemAtLeastBeenStarted(statusTyped) && !result.startedAt) {
+            result = cloneApiBacklogItemTaskIfChanged(changed, result);
+            result.startedAt = nowIsoDateString;
+            changed = true;
+        }
+    }
+    return {
+        backlogItemTask: result,
         changed
     };
 };

@@ -56,6 +56,13 @@ Entity Overview
 11. `usersettings`  
   A user's preferences - currently only the selected project and theme.  This
   will be expanded in future.
+12. `backlogitemtask`
+  Each `backlogitem` has can have tasks, but it doesn't have to.
+13. `backlogitemparttask`
+  Each `backlogitempart` can have related `backlogitemtask` items.  If a
+  `backlogitemtask` is not associated with any `backlogitempart` items then it
+  hasn't been allocated (similar to moving a backlog item out of a sprint into
+  the product backlog).
 
 Fields for `backlogitem`
 ------------------------
@@ -109,3 +116,21 @@ Fields for `backlogitempart`
 * `points` - Each part has an estimate but it cannot be more than the original
   backlog item's estimate.
 * `status` - Same as `backlogitem`.
+
+Fields for `backlogitemtask`
+----------------------------
+
+* `friendlyId` - this is automatically allocated as `t-{backlogItemNumber}.nn`
+  (for example, `s-123` will have `t-123.01` as the first task and `t-123.02` as
+  the second).
+* `title` - for example, `Implement GET logic to retrieve current user data`.
+* `hours` - this is a number in ideal hours (unlike the story point
+  estimate).
+* `status` - Similar to `backlogitem` except that it is a more limited subset:
+   - `null` (treated the same as "N" - see below)
+   - "N" (not started)
+   - "P" (in progress)
+   - "D" (done)
+* `notes` - more detailed notes about the task if the `title` is not enough.
+* `startedAt` - when the task was started.
+* `finishedAt` - when the task was completed.

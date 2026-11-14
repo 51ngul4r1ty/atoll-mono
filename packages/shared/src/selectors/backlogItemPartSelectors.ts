@@ -1,18 +1,23 @@
 // interfaces/types
 import type { StateTree } from "../reducers/rootReducer";
 import type { BacklogItemPart } from "../types/backlogItemPartTypes";
-import type { BacklogItemsState } from "../reducers/backlogItems/backlogItemsReducerTypes";
+import type { BacklogItemsState, SaveableBacklogItemTask } from "../reducers/backlogItems/backlogItemsReducerTypes";
 
 // utils
 import { createSelector } from "reselect";
 import { backlogItems } from "./backlogItemSelectors";
-import { getBacklogItemPartById as reducerGetBacklogItemPartById } from "../reducers/backlogItems/helpers/backlogItemsReducerHelper";
+import {
+    getBacklogItemPartById as reducerGetBacklogItemPartById,
+    getBacklogItemPartIdForTask as reducerGetBacklogItemPartIdForTask,
+    getBacklogItemTaskById as reducerGetBacklogItemTaskById
+} from "../reducers/backlogItems/helpers/backlogItemsReducerHelper";
 
 export type BacklogItemPartForSplitForm = BacklogItemPart & {
     allocatedSprintId: string | null;
     allocatedSprintName: string | null;
     editable: boolean;
     expanded: boolean;
+    tasks?: SaveableBacklogItemTask[];
 };
 
 export const getCurrentBacklogItemParts = createSelector(
@@ -32,7 +37,8 @@ export const getCurrentBacklogItemParts = createSelector(
                 points: partAndSprint.part.points,
                 startedAt: partAndSprint.part.startedAt,
                 status: partAndSprint.part.status,
-                finishedAt: partAndSprint.part.finishedAt
+                finishedAt: partAndSprint.part.finishedAt,
+                tasks: partAndSprint.tasks || []
             };
             return part;
         });
@@ -44,3 +50,13 @@ export const getBacklogItemPartById = (state: StateTree, itemId: string): Backlo
 };
 
 export const getOpenedDetailMenuBacklogItemPartId = (state: StateTree) => state.backlogItems.openedDetailMenuBacklogItemPartId;
+
+export const getOpenedDetailMenuBacklogItemTaskId = (state: StateTree) => state.backlogItems.openedDetailMenuBacklogItemTaskId;
+
+export const getBacklogItemTaskById = (state: StateTree, taskId: string): SaveableBacklogItemTask | null => {
+    return reducerGetBacklogItemTaskById(state.backlogItems, taskId);
+};
+
+export const getBacklogItemPartIdForTask = (state: StateTree, taskId: string): string | null => {
+    return reducerGetBacklogItemPartIdForTask(state.backlogItems, taskId);
+};

@@ -6,7 +6,8 @@ import type {
     BacklogItemPartAndSprintWithUiState,
     BacklogItemsState,
     EditableBacklogItem,
-    SaveableBacklogItem
+    SaveableBacklogItem,
+    SaveableBacklogItemTask
 } from "../backlogItemsReducerTypes";
 import type { BacklogItem } from "../../../types/backlogItemTypes";
 import type {
@@ -166,6 +167,75 @@ export const updateBacklogItemMilestoneInItemsAndAddedItems = (
     if (item.length === 1) {
         item[0].milestoneId = payload.milestoneId;
         item[0].milestoneText = payload.milestoneName;
+    }
+};
+
+export const getBacklogItemTaskById = (backlogItems: BacklogItemsState, taskId: string): SaveableBacklogItemTask | null => {
+    for (const partAndSprint of backlogItems.currentItemPartsAndSprints) {
+        const task = (partAndSprint.tasks || []).find((t) => t.id === taskId);
+        if (task) {
+            return task;
+        }
+    }
+    return null;
+};
+
+export const updateCurrentItemTaskById = (
+    draft: Draft<BacklogItemsState>,
+    taskId: string,
+    updateTask: { (task: SaveableBacklogItemTask, partAndSprint: BacklogItemPartAndSprintWithUiState): void }
+): void => {
+    for (const partAndSprint of draft.currentItemPartsAndSprints) {
+        const task = (partAndSprint.tasks || []).find((t) => t.id === taskId);
+        if (task) {
+            updateTask(task as SaveableBacklogItemTask, partAndSprint as BacklogItemPartAndSprintWithUiState);
+            return;
+        }
+    }
+};
+
+export const sortTasksByFriendlyId = (tasks: SaveableBacklogItemTask[]): void => {
+    tasks.sort((a, b) => (a.friendlyId || "").localeCompare(b.friendlyId || "", undefined, { numeric: true }));
+};
+
+export const removeCurrentItemTaskById = (draft: Draft<BacklogItemsState>, taskId: string): void => {
+    for (const partAndSprint of draft.currentItemPartsAndSprints) {
+        const tasks = partAndSprint.tasks;
+        if (tasks) {
+            const idx = tasks.findIndex((t) => t.id === taskId);
+            if (idx >= 0) {
+                tasks.splice(idx, 1);
+                return;
+            }
+        }
+    }
+};
+
+export const getBacklogItemPartIdForTask = (backlogItems: BacklogItemsState, taskId: string): string | null => {
+    for (const partAndSprint of backlogItems.currentItemPartsAndSprints) {
+        const task = (partAndSprint.tasks || []).find((t) => t.id === taskId);
+        if (task) {
+            return partAndSprint.part.id;
+        }
+    }
+    return null;
+};
+
+export const replaceCurrentItemTaskById = (
+    draft: Draft<BacklogItemsState>,
+    taskId: string,
+    newTask: SaveableBacklogItemTask
+): void => {
+    for (const partAndSprint of draft.currentItemPartsAndSprints) {
+        const tasks = partAndSprint.tasks;
+        if (tasks) {
+            const idx = tasks.findIndex((t) => t.id === taskId);
+            if (idx >= 0) {
+                tasks[idx] = newTask as any;
+                sortTasksByFriendlyId(tasks as SaveableBacklogItemTask[]);
+                return;
+            }
+        }
     }
 };
 

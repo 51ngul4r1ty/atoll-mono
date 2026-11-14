@@ -6,6 +6,7 @@ import type { ItemMenuBuilder, ItemMenuEventHandlers } from "../molecules/menus/
 
 // components
 import { BacklogItemPartMenu } from "../molecules/menus/BacklogItemPartMenu";
+import { BacklogItemTaskMenu } from "../molecules/menus/BacklogItemTaskMenu";
 import { ProductBacklogItemMenu } from "../molecules/menus/ProductBacklogItemMenu";
 import { SprintBacklogItemMenu } from "../molecules/menus/SprintBacklogItemMenu";
 import { SprintMenu } from "../molecules/menus/SprintMenu";
@@ -65,5 +66,16 @@ export const backlogItemPartMenuBuilder = (eventHandlers: ItemMenuEventHandlers)
     <BacklogItemPartMenu
         showDetailMenuToLeft={showMenuToLeft}
         onEditItemClick={() => eventHandlers.handleEvent("onEditItemClick", itemId)}
+    />
+);
+
+export const backlogItemTaskMenuBuilder = (eventHandlers: ItemMenuEventHandlers): ItemMenuBuilder => (
+    itemId: string,
+    showMenuToLeft: boolean
+) => (
+    <BacklogItemTaskMenu
+        showDetailMenuToLeft={showMenuToLeft}
+        onEditItemClick={() => eventHandlers.handleEvent("onEditItemClick", itemId)}
+        onRemoveItemClick={() => eventHandlers.handleEvent("onRemoveItemClick", itemId)}
     />
 );
