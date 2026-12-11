@@ -1,0 +1,191 @@
+// externals
+import * as React from "react";
+import "jest";
+import { render } from "@testing-library/react";
+
+// interfaces/types
+import type { SprintViewBacklogItem } from "@atoll/api-types";
+
+// code under test
+import { SprintBoard, resolveStoryColumnKey } from "../SprintBoard";
+
+const makeBacklogItem = (overrides: Partial<SprintViewBacklogItem> = {}): SprintViewBacklogItem => ({
+    id: "item-1",
+    backlogItemPartId: "part-1",
+    friendlyId: "S-531",
+    type: "story",
+    rolePhrase: "As a developer",
+    storyPhrase: "use the API",
+    reasonPhrase: "so that data updates",
+    estimate: 3,
+    displayindex: 0,
+    status: "Accept",
+    tasks: [],
+    ...overrides
+});
+
+describe("resolveStoryColumnKey", () => {
+    it("maps all 7 workflow statuses to their column keys", () => {
+        expect(resolveStoryColumnKey("Not Started")).toBe("not_started");
+        expect(resolveStoryColumnKey("N")).toBe("not_started");
+        expect(resolveStoryColumnKey("In Progress")).toBe("in_progress");
+        expect(resolveStoryColumnKey("Code Review")).toBe("code_review");
+        expect(resolveStoryColumnKey("Testing")).toBe("testing");
+        expect(resolveStoryColumnKey("Accept")).toBe("accept");
+        expect(resolveStoryColumnKey("Ready to Release")).toBe("ready_to_release");
+        expect(resolveStoryColumnKey("Released")).toBe("released");
+        expect(resolveStoryColumnKey("Done")).toBe("released");
+    });
+
+    it("returns null for missing, empty, or unrecognized statuses", () => {
+        expect(resolveStoryColumnKey(null)).toBeNull();
+        expect(resolveStoryColumnKey(undefined)).toBeNull();
+        expect(resolveStoryColumnKey("")).toBeNull();
+        expect(resolveStoryColumnKey("   ")).toBeNull();
+        expect(resolveStoryColumnKey("Backlog")).toBeNull();
+        expect(resolveStoryColumnKey("Unknown Status")).toBeNull();
+    });
+});
+
+describe("SprintBoard", () => {
+    it("renders a blank status block in the matching column for a taskless story", () => {
+        const story = makeBacklogItem({
+            id: "story-531",
+            friendlyId: "S-531",
+            status: "Accept",
+            tasks: []
+        });
+
+        const { getByTestId } = render(<SprintBoard backlogItems={[story]} />);
+
+        const storyBlock = getByTestId("sprint-story-status-S-531");
+        expect(storyBlock).toBeTruthy();
+        expect(storyBlock.textContent).toBe("");
+        expect(storyBlock.children.length).toBe(0);
+        expect(storyBlock.onclick).toBeNull();
+
+        const rowColumns = storyBlock.parentElement?.parentElement;
+        expect(rowColumns?.children.length).toBe(7);
+        // "Accept" is the 5th column (index 4)
+        expect(rowColumns?.children[4].contains(storyBlock)).toBe(true);
+        [0, 1, 2, 3, 5, 6].forEach((colIdx) => {
+            expect(rowColumns?.children[colIdx].children.length).toBe(0);
+        });
+    });
+
+    it("renders a blank status block for a taskless issue in its matching column", () => {
+        const issue = makeBacklogItem({
+            id: "issue-108",
+            friendlyId: "I-108",
+            type: "issue",
+            status: "Testing",
+            tasks: []
+        });
+
+        const { getByTestId } = render(<SprintBoard backlogItems={[issue]} />);
+        const issueBlock = getByTestId("sprint-story-status-I-108");
+        const rowColumns = issueBlock.parentElement?.parentElement;
+        // "Testing" is the 4th column (index 3)
+        expect(rowColumns?.children[3].contains(issueBlock)).toBe(true);
+    });
+
+    it("leaves all 7 columns empty when a taskless item has a missing or unmapped status", () => {
+        const missingStatusItem = makeBacklogItem({
+            id: "item-missing",
+            backlogItemPartId: "part-missing",
+            friendlyId: "I-200",
+            status: "",
+            tasks: []
+        });
+        const unmappedStatusItem = makeBacklogItem({
+            id: "item-unmapped",
+            backlogItemPartId: "part-unmapped",
+            friendlyId: "S-201",
+            status: "Icebox",
+            tasks: []
+        });
+
+        const { queryByTestId } = render(<SprintBoard backlogItems={[missingStatusItem, unmappedStatusItem]} />);
+        expect(queryByTestId("sprint-story-status-I-200")).toBeNull();
+        expect(queryByTestId("sprint-story-status-S-201")).toBeNull();
+    });
+
+    it("differentiates blank story blocks from populated task cards and suppresses story block when tasks exist", () => {
+        const tasklessStory = makeBacklogItem({
+            id: "story-531",
+            backlogItemPartId: "part-531",
+            friendlyId: "S-531",
+            status: "Accept",
+            tasks: []
+        });
+        const taskedStory = makeBacklogItem({
+            id: "story-529",
+            backlogItemPartId: "part-529",
+            friendlyId: "S-529",
+            status: "In Progress",
+            tasks: [
+                {
+                    id: "task-1",
+                    backlogItemPartId: "part-529",
+                    friendlyId: "T-529.02",
+                    title: "add endpoint to POST labels",
+                    status: "In Progress",
+                    hours: 1,
+                    startedAt: null,
+                    finishedAt: null,
+                    createdAt: "2026-12-01T00:00:00Z",
+                    updatedAt: "2026-12-01T00:00:00Z"
+                }
+            ]
+        });
+
+        const { getByTestId, queryByTestId } = render(<SprintBoard backlogItems={[tasklessStory, taskedStory]} />);
+
+        const storyBlock = getByTestId("sprint-story-status-S-531");
+        expect(storyBlock.textContent).toBe("");
+
+        const taskCard = getByTestId("sprint-task-T-529.02");
+        expect(taskCard.textContent).toContain("T-529.02");
+        expect(taskCard.textContent).toContain("add endpoint to POST labels");
+        expect(queryByTestId("sprint-story-status-S-529")).toBeNull();
+    });
+
+    it("switches between blank story block and task cards when tasks are added or removed", () => {
+        const baseStory = makeBacklogItem({
+            id: "story-173",
+            friendlyId: "S-173",
+            status: "In Progress",
+            tasks: []
+        });
+
+        const { rerender, queryByTestId } = render(<SprintBoard backlogItems={[baseStory]} />);
+        expect(queryByTestId("sprint-story-status-S-173")).toBeTruthy();
+        expect(queryByTestId("sprint-task-S-173.01")).toBeNull();
+
+        const storyWithTask = makeBacklogItem({
+            ...baseStory,
+            tasks: [
+                {
+                    id: "task-173-1",
+                    backlogItemPartId: "part-1",
+                    friendlyId: "S-173.01",
+                    title: "Implement view",
+                    status: "Released",
+                    hours: 0.5,
+                    startedAt: null,
+                    finishedAt: null,
+                    createdAt: "2026-12-01T00:00:00Z",
+                    updatedAt: "2026-12-01T00:00:00Z"
+                }
+            ]
+        });
+
+        rerender(<SprintBoard backlogItems={[storyWithTask]} />);
+        expect(queryByTestId("sprint-story-status-S-173")).toBeNull();
+        expect(queryByTestId("sprint-task-S-173.01")).toBeTruthy();
+
+        rerender(<SprintBoard backlogItems={[baseStory]} />);
+        expect(queryByTestId("sprint-story-status-S-173")).toBeTruthy();
+        expect(queryByTestId("sprint-task-S-173.01")).toBeNull();
+    });
+});

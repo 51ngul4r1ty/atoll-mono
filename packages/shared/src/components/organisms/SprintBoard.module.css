@@ -157,6 +157,14 @@
     font-size: 0.8rem;
 }
 
+.storyStatusBlock {
+    background-color: #ffffff;
+    border: 1px solid #d0d7de;
+    border-radius: 2px;
+    flex: 1;
+    min-height: 4.5rem;
+}
+
 .taskCardHeader {
     display: flex;
     justify-content: space-between;

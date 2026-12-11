@@ -22,7 +22,7 @@ description: "Task list for Sprint Story Status Display implementation"
 
 **Purpose**: Verify existing test runner and workspace setup before modifying SprintBoard
 
-- [ ] T001 Verify existing Sprint View tests pass by running `npm run test-pkg:shared -- --testPathPattern=SprintView` from repo root
+- [X] T001 Verify existing Sprint View tests pass by running `npm run test-pkg:shared -- --testPathPattern=SprintView` from repo root
 
 ---
 
@@ -32,7 +32,7 @@ description: "Task list for Sprint Story Status Display implementation"
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T002 Implement `resolveStoryColumnKey(status: string | null | undefined): string | null` in `packages/shared/src/components/organisms/SprintBoard.tsx` so valid workflow statuses map to their column key and missing, empty (`""`), or unrecognized statuses return `null`
+- [X] T002 Implement `resolveStoryColumnKey(status: string | null | undefined): string | null` in `packages/shared/src/components/organisms/SprintBoard.tsx` so valid workflow statuses map to their column key and missing, empty (`""`), or unrecognized statuses return `null`
 
 **Checkpoint**: Story status column resolution is ready — user story implementation can now begin
 
@@ -46,8 +46,8 @@ description: "Task list for Sprint Story Status Display implementation"
 
 ### Implementation & Tests for User Story 1
 
-- [ ] T003 [US1] Update row column rendering in `packages/shared/src/components/organisms/SprintBoard.tsx` to render a status block in the matching `.statusCell` when `(item.tasks || []).length === 0` and `resolveStoryColumnKey(item.status) === col.key`
-- [ ] T004 [P] [US1] Create `packages/shared/src/components/organisms/__tests__/SprintBoard.test.tsx` with tests covering taskless stories and issues across workflow columns and empty columns for missing/unmapped statuses
+- [X] T003 [US1] Update row column rendering in `packages/shared/src/components/organisms/SprintBoard.tsx` to render a status block in the matching `.statusCell` when `(item.tasks || []).length === 0` and `resolveStoryColumnKey(item.status) === col.key`
+- [X] T004 [P] [US1] Create `packages/shared/src/components/organisms/__tests__/SprintBoard.test.tsx` with tests covering taskless stories and issues across workflow columns and empty columns for missing/unmapped statuses
 
 **Checkpoint**: User Story 1 is functional and independently testable
 
@@ -61,9 +61,9 @@ description: "Task list for Sprint Story Status Display implementation"
 
 ### Implementation & Tests for User Story 2
 
-- [ ] T005 [P] [US2] Add `.storyStatusBlock` styling (white background `#ffffff`, `1px solid #d0d7de`, `border-radius: 2px`, `flex: 1`, `min-height: 4.5rem`) in `packages/shared/src/components/organisms/SprintBoard.module.css`
-- [ ] T006 [US2] Apply `styles.storyStatusBlock` and `data-testid={`sprint-story-status-${item.friendlyId || item.id}`}` to the taskless story block in `packages/shared/src/components/organisms/SprintBoard.tsx` with no child content and no click handler
-- [ ] T007 [US2] Add unit tests in `packages/shared/src/components/organisms/__tests__/SprintBoard.test.tsx` verifying the blank story block renders empty text, no header bar, and no click action while task cards still render their identifier and title
+- [X] T005 [P] [US2] Add `.storyStatusBlock` styling (white background `#ffffff`, `1px solid #d0d7de`, `border-radius: 2px`, `flex: 1`, `min-height: 4.5rem`) in `packages/shared/src/components/organisms/SprintBoard.module.css`
+- [X] T006 [US2] Apply `styles.storyStatusBlock` and `data-testid={`sprint-story-status-${item.friendlyId || item.id}`}` to the taskless story block in `packages/shared/src/components/organisms/SprintBoard.tsx` with no child content and no click handler
+- [X] T007 [US2] Add unit tests in `packages/shared/src/components/organisms/__tests__/SprintBoard.test.tsx` verifying the blank story block renders empty text, no header bar, and no click action while task cards still render their identifier and title
 
 **Checkpoint**: User Stories 1 and 2 are both complete and independently testable
 
@@ -77,8 +77,8 @@ description: "Task list for Sprint Story Status Display implementation"
 
 ### Implementation & Tests for User Story 3
 
-- [ ] T008 [US3] Verify in `packages/shared/src/components/organisms/SprintBoard.tsx` that `(item.tasks || []).length > 0` strictly suppresses rendering `.storyStatusBlock` and renders only `SprintTaskCard` items
-- [ ] T009 [US3] Add unit tests in `packages/shared/src/components/organisms/__tests__/SprintBoard.test.tsx` covering transitions between 0 tasks (blank story block rendered) and >=1 tasks (only task cards rendered, no blank story block)
+- [X] T008 [US3] Verify in `packages/shared/src/components/organisms/SprintBoard.tsx` that `(item.tasks || []).length > 0` strictly suppresses rendering `.storyStatusBlock` and renders only `SprintTaskCard` items
+- [X] T009 [US3] Add unit tests in `packages/shared/src/components/organisms/__tests__/SprintBoard.test.tsx` covering transitions between 0 tasks (blank story block rendered) and >=1 tasks (only task cards rendered, no blank story block)
 
 **Checkpoint**: All user stories are complete and independently functional
 
@@ -88,8 +88,8 @@ description: "Task list for Sprint Story Status Display implementation"
 
 **Purpose**: Full test and build validation across affected packages
 
-- [ ] T010 Run full `packages/shared` unit test suite via `npm run test-pkg:shared`
-- [ ] T011 Run monorepo web-app build via `npm run build-pkgs:web-app` to validate TypeScript types and CSS modules per `specs/003-sprint-story-status/quickstart.md`
+- [X] T010 Run full `packages/shared` unit test suite via `npm run test-pkg:shared`
+- [X] T011 Run monorepo web-app build via `npm run build-pkgs:web-app` to validate TypeScript types and CSS modules per `specs/003-sprint-story-status/quickstart.md`
 
 ---
 
