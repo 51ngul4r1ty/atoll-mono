@@ -20,11 +20,13 @@ import { BacklogItemTaskDataModel } from "../../../dataaccess/models/BacklogItem
 import { mapDbToApiBacklogItemTask } from "../../../dataaccess/mappers/dataAccessToApiMappers";
 
 // utils
+import { getLoggedInAppUserId } from "../../utils/authUtils";
 import { getParamsFromRequest } from "../../utils/filterHelper";
-import { projectByDisplayIdFetcher } from "../fetchers/projectFetcher";
+import { fetchProject, projectByDisplayIdFetcher } from "../fetchers/projectFetcher";
 import { fetchSprints } from "../fetchers/sprintFetcher";
 import { fetchSprintBacklogItemsWithLinks } from "../fetchers/sprintBacklogItemFetcher";
-import { isRestApiCollectionResult } from "../../utils/responseBuilder";
+import { getUserPreferences } from "../fetchers/userPreferencesFetcher";
+import { isRestApiCollectionResult, isRestApiItemResult } from "../../utils/responseBuilder";
 import { respondWithError, respondWithNotFound, respondWithObj } from "../../utils/responder";
 import { logError } from "../utils/serverLogger";
 
@@ -126,31 +128,16 @@ const fetchTasksByPartIds = async (partIds: string[]): Promise<Map<string, Sprin
     return tasksByPartId;
 };
 
-export const sprintViewBffGetHandler = async (req: Request, res: Response) => {
-    const params = getParamsFromRequest(req);
-    const projectDisplayId = params.projectDisplayId;
-    const sprintDisplayId = params.sprintDisplayId;
-
-    const projectFetchResult = await projectByDisplayIdFetcher(projectDisplayId);
-    if (!isRestApiCollectionResult(projectFetchResult)) {
-        respondWithObj(res, projectFetchResult);
-        logError(`sprintViewBffGetHandler: ${projectFetchResult.message} (error retrieving project)`);
-        return;
-    }
-    if (!projectFetchResult || (projectFetchResult.data?.items?.length || 0) === 0) {
-        respondWithNotFound(res, `No matching project with display ID "${projectDisplayId}" found.`);
-        return;
-    }
-    if (projectFetchResult.data.items.length > 1) {
-        respondWithError(res, `Too many matching projects with display ID "${projectDisplayId}" found.`);
-        return;
-    }
-
-    const project = projectFetchResult.data.items[0];
+export const buildSprintViewResponseForProject = async (
+    project: { id: string; name: string },
+    sprintDisplayId: string,
+    res: Response,
+    handlerName = "sprintViewBffGetHandler"
+) => {
     const sprintsResult = await fetchSprints(project.id);
     if (!isRestApiCollectionResult(sprintsResult)) {
         respondWithObj(res, sprintsResult);
-        logError(`sprintViewBffGetHandler: ${sprintsResult.message} (error retrieving sprints)`);
+        logError(`${handlerName}: ${sprintsResult.message} (error retrieving sprints)`);
         return;
     }
 
@@ -184,7 +171,7 @@ export const sprintViewBffGetHandler = async (req: Request, res: Response) => {
     const sprintBacklogResult = await fetchSprintBacklogItemsWithLinks(targetSprint.id);
     if (!isRestApiCollectionResult(sprintBacklogResult)) {
         respondWithObj(res, sprintBacklogResult);
-        logError(`sprintViewBffGetHandler: ${sprintBacklogResult.message} (error retrieving sprint backlog items)`);
+        logError(`${handlerName}: ${sprintBacklogResult.message} (error retrieving sprint backlog items)`);
         return;
     }
 
@@ -245,4 +232,101 @@ export const sprintViewBffGetHandler = async (req: Request, res: Response) => {
         status: sprintBacklogResult.status,
         data
     });
+};
+
+export const sprintViewBffGetHandler = async (req: Request, res: Response) => {
+    const params = getParamsFromRequest(req);
+    const projectDisplayId = params.projectDisplayId;
+    const sprintDisplayId = params.sprintDisplayId;
+
+    const projectFetchResult = await projectByDisplayIdFetcher(projectDisplayId);
+    if (!isRestApiCollectionResult(projectFetchResult)) {
+        respondWithObj(res, projectFetchResult);
+        logError(`sprintViewBffGetHandler: ${projectFetchResult.message} (error retrieving project)`);
+        return;
+    }
+    if (!projectFetchResult || (projectFetchResult.data?.items?.length || 0) === 0) {
+        respondWithNotFound(res, `No matching project with display ID "${projectDisplayId}" found.`);
+        return;
+    }
+    if (projectFetchResult.data.items.length > 1) {
+        respondWithError(res, `Too many matching projects with display ID "${projectDisplayId}" found.`);
+        return;
+    }
+
+    const project = projectFetchResult.data.items[0];
+    await buildSprintViewResponseForProject(project, sprintDisplayId, res, "sprintViewBffGetHandler");
+};
+
+export const defaultSprintViewBffGetHandler = async (req: Request, res: Response) => {
+    const userPreferencesResult = await getUserPreferences("--self--", () => getLoggedInAppUserId(req));
+    if (!isRestApiItemResult(userPreferencesResult)) {
+        respondWithObj(res, userPreferencesResult);
+        logError(`defaultSprintViewBffGetHandler: ${userPreferencesResult.message} (error retrieving user preferences)`);
+        return;
+    }
+
+    const selectedProjectId = userPreferencesResult.data?.item?.settings?.selectedProject;
+    if (!selectedProjectId) {
+        const emptyData: SprintViewBffData = {
+            project: {
+                id: "",
+                name: ""
+            },
+            sprint: null,
+            sprints: [],
+            sprintBacklogItems: [],
+            emptyReason: "NO_SELECTED_PROJECT"
+        };
+        respondWithObj(res, {
+            status: 200,
+            data: emptyData
+        });
+        return;
+    }
+
+    const projectResult = await fetchProject(selectedProjectId);
+    if (!isRestApiItemResult(projectResult)) {
+        if (projectResult.status === 404) {
+            const emptyData: SprintViewBffData = {
+                project: {
+                    id: "",
+                    name: ""
+                },
+                sprint: null,
+                sprints: [],
+                sprintBacklogItems: [],
+                emptyReason: "NO_SELECTED_PROJECT"
+            };
+            respondWithObj(res, {
+                status: 200,
+                data: emptyData
+            });
+            return;
+        }
+        respondWithObj(res, projectResult);
+        logError(`defaultSprintViewBffGetHandler: ${projectResult.message} (error retrieving project)`);
+        return;
+    }
+
+    const project = projectResult.data?.item;
+    if (!project) {
+        const emptyData: SprintViewBffData = {
+            project: {
+                id: "",
+                name: ""
+            },
+            sprint: null,
+            sprints: [],
+            sprintBacklogItems: [],
+            emptyReason: "NO_SELECTED_PROJECT"
+        };
+        respondWithObj(res, {
+            status: 200,
+            data: emptyData
+        });
+        return;
+    }
+
+    await buildSprintViewResponseForProject(project, "--curr--", res, "defaultSprintViewBffGetHandler");
 };

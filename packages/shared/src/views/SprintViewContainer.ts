@@ -8,7 +8,7 @@ import { SprintView, SprintViewDispatchProps, SprintViewStateProps } from "./Spr
 import { StateTree } from "../reducers/rootReducer";
 
 // actions
-import { apiBffViewsSprint } from "../actions/apiBffViewsSprint";
+import { apiBffViewsDefaultSprint, apiBffViewsSprint } from "../actions/apiBffViewsSprint";
 import { toggleSprintStandupFocus } from "../actions/sprintActions";
 
 // selectors
@@ -46,6 +46,9 @@ const mapDispatchToProps = (dispatch: Dispatch): SprintViewDispatchProps => {
     return {
         onLoaded: (projectDisplayId: string, sprintDisplayId: string) => {
             dispatch(apiBffViewsSprint(projectDisplayId, sprintDisplayId));
+        },
+        onLoadDefaultSprint: () => {
+            dispatch(apiBffViewsDefaultSprint());
         },
         onSelectSprint: (projectDisplayId: string, sprintSlug: string) => {
             dispatch(push(`/project/${encodeForUrl(projectDisplayId)}/sprint/${encodeForUrl(sprintSlug)}`));

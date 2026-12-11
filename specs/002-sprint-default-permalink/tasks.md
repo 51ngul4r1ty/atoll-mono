@@ -23,7 +23,7 @@ description: "Task list for Default Sprint Route and Copy Permalink"
 
 **Purpose**: Extend shared API types needed across backend and frontend
 
-- [ ] T001 Extend `SprintViewEmptyReason` with `"NO_SELECTED_PROJECT"` in `packages/api-types/src/types/sprints.ts`
+- [X] T001 Extend `SprintViewEmptyReason` with `"NO_SELECTED_PROJECT"` in `packages/api-types/src/types/sprints.ts`
 
 ---
 
@@ -33,8 +33,8 @@ description: "Task list for Default Sprint Route and Copy Permalink"
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T002 Extract shared sprint resolution and response-building helper (`buildSprintViewResponseForProject`) from `sprintViewBffGetHandler` in `packages/web-app/src/server/api/handlers/views/sprintViewBff.ts`
-- [ ] T003 [P] Add `apiBffViewsDefaultSprint` action creator targeting `GET /api/v1/bff/views/sprint` in `packages/shared/src/actions/apiBffViewsSprint.ts`
+- [X] T002 Extract shared sprint resolution and response-building helper (`buildSprintViewResponseForProject`) from `sprintViewBffGetHandler` in `packages/web-app/src/server/api/handlers/views/sprintViewBff.ts`
+- [X] T003 [P] Add `apiBffViewsDefaultSprint` action creator targeting `GET /api/v1/bff/views/sprint` in `packages/shared/src/actions/apiBffViewsSprint.ts`
 
 **Checkpoint**: Foundation ready — user story implementation can now begin
 
@@ -48,13 +48,13 @@ description: "Task list for Default Sprint Route and Copy Permalink"
 
 ### Implementation for User Story 1
 
-- [ ] T004 [US1] Implement `defaultSprintViewBffGetHandler` (resolving `selectedProject` via `getUserPreferences` + `fetchProject`, handling `NO_SELECTED_PROJECT` and delegating current-sprint resolution to the shared helper) in `packages/web-app/src/server/api/handlers/views/sprintViewBff.ts`
-- [ ] T005 [US1] Register `GET /bff/views/sprint` route to `defaultSprintViewBffGetHandler` in `packages/web-app/src/server/api/routes.ts`
-- [ ] T006 [P] [US1] Update `buildViewInitializationAction` for `SPRINT_VIEW_ROUTE` to return `apiBffViewsDefaultSprint()` in `packages/shared/src/utils/initializer.ts`
-- [ ] T007 [P] [US1] Update `SprintViewContainer` to dispatch `apiBffViewsDefaultSprint()` for `/sprint` and derive the project slug fallback from `sprintViewData.project.name` when switching sprints in `packages/shared/src/views/SprintViewContainer.ts`
-- [ ] T008 [US1] Update `SprintView` to load the default sprint when route params are absent and render the `NO_SELECTED_PROJECT` empty state in `packages/shared/src/views/SprintView.tsx`
-- [ ] T009 [P] [US1] Add unit tests for `defaultSprintViewBffGetHandler` (selected project resolution, `--curr--` parity, `NO_SELECTED_PROJECT`, and `NO_CURRENT_SPRINT`) in `packages/web-app/src/server/api/handlers/views/__tests__/sprintViewBff.test.ts`
-- [ ] T009b [P] [US1] Add unit tests for `buildViewInitializationAction` (`/sprint` route) and `SprintView` default loading / `NO_SELECTED_PROJECT` empty state in `packages/shared/src/views/__tests__/SprintView.test.tsx`
+- [X] T004 [US1] Implement `defaultSprintViewBffGetHandler` (resolving `selectedProject` via `getUserPreferences` + `fetchProject`, handling `NO_SELECTED_PROJECT` and delegating current-sprint resolution to the shared helper) in `packages/web-app/src/server/api/handlers/views/sprintViewBff.ts`
+- [X] T005 [US1] Register `GET /bff/views/sprint` route to `defaultSprintViewBffGetHandler` in `packages/web-app/src/server/api/routes.ts`
+- [X] T006 [P] [US1] Update `buildViewInitializationAction` for `SPRINT_VIEW_ROUTE` to return `apiBffViewsDefaultSprint()` in `packages/shared/src/utils/initializer.ts`
+- [X] T007 [P] [US1] Update `SprintViewContainer` to dispatch `apiBffViewsDefaultSprint()` for `/sprint` and derive the project slug fallback from `sprintViewData.project.name` when switching sprints in `packages/shared/src/views/SprintViewContainer.ts`
+- [X] T008 [US1] Update `SprintView` to load the default sprint when route params are absent and render the `NO_SELECTED_PROJECT` empty state in `packages/shared/src/views/SprintView.tsx`
+- [X] T009 [P] [US1] Add unit tests for `defaultSprintViewBffGetHandler` (selected project resolution, `--curr--` parity, `NO_SELECTED_PROJECT`, and `NO_CURRENT_SPRINT`) in `packages/web-app/src/server/api/handlers/views/__tests__/sprintViewBff.test.ts`
+- [X] T009b [P] [US1] Add unit tests for `buildViewInitializationAction` (`/sprint` route) and `SprintView` default loading / `NO_SELECTED_PROJECT` empty state in `packages/shared/src/views/__tests__/SprintView.test.tsx`
 
 **Checkpoint**: User Story 1 (`/sprint` default project & current sprint) is fully functional and testable independently
 
@@ -68,10 +68,10 @@ description: "Task list for Default Sprint Route and Copy Permalink"
 
 ### Implementation for User Story 2
 
-- [ ] T010 [P] [US2] Create `SprintPermalinkDialog` component and styles (read-only selectable URL input, Copy button with copied confirmation and manual fallback, Close/Escape/backdrop dismiss) in `packages/shared/src/components/molecules/SprintPermalinkDialog.tsx` and `packages/shared/src/components/molecules/SprintPermalinkDialog.module.css`
-- [ ] T011 [P] [US2] Add "Copy Permalink" button and styles to `SprintViewHeader` in `packages/shared/src/components/molecules/SprintViewHeader.tsx` and `packages/shared/src/components/molecules/SprintViewHeader.module.css`
-- [ ] T012 [US2] Compute canonical permalink URL (`${origin}/project/${projectSlug}/sprint/${sprintSlug}`) and wire `SprintPermalinkDialog` state in `packages/shared/src/views/SprintView.tsx`
-- [ ] T013 [P] [US2] Add unit tests for `SprintPermalinkDialog`, `SprintViewHeader` "Copy Permalink" action, and `SprintView` permalink URL dialog integration in `packages/shared/src/components/molecules/__tests__/SprintPermalinkDialog.test.tsx`
+- [X] T010 [P] [US2] Create `SprintPermalinkDialog` component and styles (read-only selectable URL input, Copy button with copied confirmation and manual fallback, Close/Escape/backdrop dismiss) in `packages/shared/src/components/molecules/SprintPermalinkDialog.tsx` and `packages/shared/src/components/molecules/SprintPermalinkDialog.module.css`
+- [X] T011 [P] [US2] Add "Copy Permalink" button and styles to `SprintViewHeader` in `packages/shared/src/components/molecules/SprintViewHeader.tsx` and `packages/shared/src/components/molecules/SprintViewHeader.module.css`
+- [X] T012 [US2] Compute canonical permalink URL (`${origin}/project/${projectSlug}/sprint/${sprintSlug}`) and wire `SprintPermalinkDialog` state in `packages/shared/src/views/SprintView.tsx`
+- [X] T013 [P] [US2] Add unit tests for `SprintPermalinkDialog`, `SprintViewHeader` "Copy Permalink" action, and `SprintView` permalink URL dialog integration in `packages/shared/src/components/molecules/__tests__/SprintPermalinkDialog.test.tsx`
 
 **Checkpoint**: Both User Story 1 and User Story 2 work independently and together
 
@@ -81,7 +81,7 @@ description: "Task list for Default Sprint Route and Copy Permalink"
 
 **Purpose**: Final validation across packages
 
-- [ ] T014 Run `npm run test-pkg:shared` and `npm run test-pkg:web-app` and verify all scenarios in `specs/002-sprint-default-permalink/quickstart.md`
+- [X] T014 Run `npm run test-pkg:shared` and `npm run test-pkg:web-app` and verify all scenarios in `specs/002-sprint-default-permalink/quickstart.md`
 
 ---
 

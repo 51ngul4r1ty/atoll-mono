@@ -62,7 +62,7 @@ export type SprintViewBacklogItem = {
     tasks: SprintViewTaskItem[];
 };
 
-export type SprintViewEmptyReason = "NO_CURRENT_SPRINT" | "NO_NEXT_SPRINT" | null;
+export type SprintViewEmptyReason = "NO_CURRENT_SPRINT" | "NO_NEXT_SPRINT" | "NO_SELECTED_PROJECT" | null;
 
 export type SprintViewTriageItem = {
     id: string;

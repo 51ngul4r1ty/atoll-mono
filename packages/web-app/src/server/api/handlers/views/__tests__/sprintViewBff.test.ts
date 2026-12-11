@@ -15,12 +15,16 @@ import * as sprintViewBff from "../sprintViewBff";
 import type { ProjectItemsResult } from "../../fetchers/projectFetcher";
 import type { SprintItemsResult } from "../../fetchers/sprintFetcher";
 import type { SprintBacklogItemsResult } from "../../fetchers/sprintBacklogItemFetcher";
+import type { UserPreferencesItemResult } from "../../fetchers/userPreferencesFetcher";
+import type { RestApiItemResult } from "../../../utils/responseBuilder";
 
 // mock related
+import * as authUtils from "../../../utils/authUtils";
 import * as filterHelper from "../../../utils/filterHelper";
 import * as projectFetcher from "../../fetchers/projectFetcher";
 import * as sprintFetcher from "../../fetchers/sprintFetcher";
 import * as sprintBacklogItemFetcher from "../../fetchers/sprintBacklogItemFetcher";
+import * as userPreferencesFetcher from "../../fetchers/userPreferencesFetcher";
 import { BacklogItemPartTaskDataModel } from "../../../../dataaccess/models/BacklogItemPartTaskDataModel";
 import { AppUserDataModel } from "../../../../dataaccess/models/AppUserDataModel";
 
@@ -340,6 +344,147 @@ describe("Sprint View BFF Handler", () => {
                 data: expect.objectContaining({
                     sprint: null,
                     emptyReason: "NO_NEXT_SPRINT"
+                })
+            })
+        );
+    });
+
+    it("should resolve selectedProject current sprint for defaultSprintViewBffGetHandler matching --curr--", async () => {
+        const req = {} as Request;
+        const sendSpy: any = jest.fn();
+        const res = {
+            status: (code: number) => res,
+            send: sendSpy
+        } as Response;
+
+        const now = new Date();
+        const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+        const nextWeek = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+        jest.spyOn(authUtils, "getLoggedInAppUserId").mockReturnValue("user-1");
+        jest.spyOn(userPreferencesFetcher, "getUserPreferences").mockResolvedValueOnce({
+            status: StatusCodes.OK,
+            data: {
+                item: {
+                    id: "pref-1",
+                    settings: {
+                        selectedProject: "proj-1"
+                    }
+                }
+            }
+        } as UserPreferencesItemResult);
+        jest.spyOn(projectFetcher, "fetchProject").mockResolvedValueOnce({
+            status: StatusCodes.OK,
+            data: { item: { id: "proj-1", name: "Halo" } as ApiProject }
+        } as RestApiItemResult<ApiProject>);
+        jest.spyOn(sprintFetcher, "fetchSprints").mockResolvedValueOnce({
+            status: StatusCodes.OK,
+            data: {
+                items: [
+                    {
+                        id: "sprint-curr",
+                        projectId: "proj-1",
+                        name: "Sprint 27",
+                        startdate: yesterday,
+                        finishdate: nextWeek,
+                        archived: false
+                    } as unknown as ApiSprint
+                ]
+            }
+        } as SprintItemsResult);
+        jest.spyOn(sprintBacklogItemFetcher, "fetchSprintBacklogItemsWithLinks").mockResolvedValueOnce({
+            status: StatusCodes.OK,
+            data: { items: [] }
+        } as SprintBacklogItemsResult);
+        jest.spyOn(AppUserDataModel, "findAll").mockResolvedValueOnce([]);
+
+        await sprintViewBff.defaultSprintViewBffGetHandler(req, res);
+
+        expect(sendSpy).toHaveBeenCalledWith(
+            expect.objectContaining({
+                status: 200,
+                data: expect.objectContaining({
+                    project: { id: "proj-1", name: "Halo" },
+                    sprint: expect.objectContaining({ id: "sprint-curr", name: "Sprint 27" }),
+                    emptyReason: null
+                })
+            })
+        );
+    });
+
+    it("should return NO_SELECTED_PROJECT when user has no selectedProject", async () => {
+        const req = {} as Request;
+        const sendSpy: any = jest.fn();
+        const res = {
+            status: (code: number) => res,
+            send: sendSpy
+        } as Response;
+
+        jest.spyOn(authUtils, "getLoggedInAppUserId").mockReturnValue("user-1");
+        jest.spyOn(userPreferencesFetcher, "getUserPreferences").mockResolvedValueOnce({
+            status: StatusCodes.OK,
+            data: {
+                item: {
+                    id: "pref-1",
+                    settings: {}
+                }
+            }
+        } as UserPreferencesItemResult);
+
+        await sprintViewBff.defaultSprintViewBffGetHandler(req, res);
+
+        expect(sendSpy).toHaveBeenCalledWith(
+            expect.objectContaining({
+                status: 200,
+                data: expect.objectContaining({
+                    project: { id: "", name: "" },
+                    sprint: null,
+                    sprints: [],
+                    sprintBacklogItems: [],
+                    emptyReason: "NO_SELECTED_PROJECT"
+                })
+            })
+        );
+    });
+
+    it("should return NO_CURRENT_SPRINT when selectedProject has no active in-progress sprint", async () => {
+        const req = {} as Request;
+        const sendSpy: any = jest.fn();
+        const res = {
+            status: (code: number) => res,
+            send: sendSpy
+        } as Response;
+
+        jest.spyOn(authUtils, "getLoggedInAppUserId").mockReturnValue("user-1");
+        jest.spyOn(userPreferencesFetcher, "getUserPreferences").mockResolvedValueOnce({
+            status: StatusCodes.OK,
+            data: {
+                item: {
+                    id: "pref-1",
+                    settings: {
+                        selectedProject: "proj-1"
+                    }
+                }
+            }
+        } as UserPreferencesItemResult);
+        jest.spyOn(projectFetcher, "fetchProject").mockResolvedValueOnce({
+            status: StatusCodes.OK,
+            data: { item: { id: "proj-1", name: "Halo" } as ApiProject }
+        } as RestApiItemResult<ApiProject>);
+        jest.spyOn(sprintFetcher, "fetchSprints").mockResolvedValueOnce({
+            status: StatusCodes.OK,
+            data: { items: [] }
+        } as SprintItemsResult);
+
+        await sprintViewBff.defaultSprintViewBffGetHandler(req, res);
+
+        expect(sendSpy).toHaveBeenCalledWith(
+            expect.objectContaining({
+                status: 200,
+                data: expect.objectContaining({
+                    project: { id: "proj-1", name: "Halo" },
+                    sprint: null,
+                    emptyReason: "NO_CURRENT_SPRINT"
                 })
             })
         );

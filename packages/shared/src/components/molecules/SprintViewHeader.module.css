@@ -91,3 +91,17 @@
     height: 100%;
     object-fit: cover;
 }
+
+.copyPermalinkButton {
+    padding: 0.25rem 0.65rem;
+    border-radius: 4px;
+    border: 1px solid var(--border-color, #c4cdd5);
+    background-color: transparent;
+    color: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.copyPermalinkButton:hover {
+    background-color: rgba(0, 0, 0, 0.05);
+}

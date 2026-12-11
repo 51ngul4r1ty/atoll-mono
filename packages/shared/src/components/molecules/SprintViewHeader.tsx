@@ -15,6 +15,7 @@ export interface SprintViewHeaderProps {
     focusedMemberId?: string | null;
     onSelectSprint: (sprintSlug: string) => void;
     onToggleStandupFocus?: (memberId: string) => void;
+    onOpenPermalinkDialog?: () => void;
 }
 
 const formatDateRange = (startdate: string, finishdate: string): string => {
@@ -31,7 +32,8 @@ export const SprintViewHeader: React.FC<SprintViewHeaderProps> = ({
     teamMembers = [],
     focusedMemberId = null,
     onSelectSprint,
-    onToggleStandupFocus
+    onToggleStandupFocus,
+    onOpenPermalinkDialog
 }) => {
     const selectedSummary = sprints.find((item) => item.id === sprint.id);
     const currentSlug = selectedSummary?.slug || sprint.id;
@@ -59,6 +61,16 @@ export const SprintViewHeader: React.FC<SprintViewHeaderProps> = ({
                     <span className={styles.timelineDot} />
                     <span className={styles.timelineDot} />
                 </div>
+                {onOpenPermalinkDialog && (
+                    <button
+                        type="button"
+                        className={styles.copyPermalinkButton}
+                        data-testid="copy-permalink-button"
+                        onClick={onOpenPermalinkDialog}
+                    >
+                        Copy Permalink
+                    </button>
+                )}
             </div>
             {teamMembers.length > 0 && (
                 <div className={styles.teamRoster} data-testid="sprint-team-roster">

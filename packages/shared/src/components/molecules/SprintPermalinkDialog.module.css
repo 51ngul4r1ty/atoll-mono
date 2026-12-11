@@ -1,0 +1,110 @@
+.backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0, 0, 0, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 1rem;
+}
+
+.dialog {
+    background-color: var(--panel-bg-color, #ffffff);
+    color: var(--text-color, #1f2937);
+    border-radius: 6px;
+    border: 1px solid var(--border-color, #d8dee4);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    width: 100%;
+    max-width: 520px;
+    padding: 1.25rem;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.75rem;
+}
+
+.title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.closeIconButton {
+    background: transparent;
+    border: none;
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--muted-text-color, #5c6670);
+    padding: 0.25rem 0.4rem;
+}
+
+.description {
+    margin: 0 0 0.75rem 0;
+    font-size: 0.9rem;
+    color: var(--muted-text-color, #5c6670);
+}
+
+.inputRow {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+.urlInput {
+    flex: 1;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--border-color, #c4cdd5);
+    border-radius: 4px;
+    font-size: 0.875rem;
+    background-color: var(--input-bg-color, #f8fafc);
+    color: inherit;
+}
+
+.copyButton {
+    padding: 0.45rem 0.9rem;
+    border-radius: 4px;
+    border: 1px solid #2b547e;
+    background-color: #2b547e;
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.copyButton:hover {
+    background-color: #224364;
+}
+
+.statusSuccess {
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    color: #15803d;
+}
+
+.statusFallback {
+    margin-top: 0.5rem;
+    font-size: 0.85rem;
+    color: #b45309;
+}
+
+.footer {
+    margin-top: 1rem;
+    display: flex;
+    justify-content: flex-end;
+}
+
+.closeButton {
+    padding: 0.4rem 0.85rem;
+    border-radius: 4px;
+    border: 1px solid var(--border-color, #c4cdd5);
+    background-color: transparent;
+    color: inherit;
+    font-size: 0.875rem;
+    cursor: pointer;
+}

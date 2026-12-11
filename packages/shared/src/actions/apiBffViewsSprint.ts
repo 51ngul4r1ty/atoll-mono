@@ -53,3 +53,13 @@ export const apiBffViewsSprint = (projectDisplayId: string, sprintDisplayId: str
         types: buildActionTypes(ApiActionNames.GET_BFF_VIEWS_SPRINT)
     }
 });
+
+export const apiBffViewsDefaultSprint = (): NoDataApiAction => ({
+    type: API,
+    payload: {
+        endpoint: `${getApiBaseUrl()}api/v1/bff/views/sprint`,
+        method: "GET",
+        headers: { "Content-Type": APPLICATION_JSON, Accept: APPLICATION_JSON },
+        types: buildActionTypes(ApiActionNames.GET_BFF_VIEWS_SPRINT)
+    }
+});

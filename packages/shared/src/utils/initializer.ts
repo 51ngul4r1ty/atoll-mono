@@ -5,7 +5,7 @@
 
 // actions
 import { apiBffViewsPlan } from "../actions/apiBffViewsPlan";
-import { apiBffViewsSprint } from "../actions/apiBffViewsSprint";
+import { apiBffViewsDefaultSprint, apiBffViewsSprint } from "../actions/apiBffViewsSprint";
 
 // selectors
 import { selectCurrentRoute } from "../selectors/routerSelectors";
@@ -35,7 +35,7 @@ export const buildViewInitializationAction = (routePathName: string) => {
             return apiBffViewsPlan();
         }
         case SPRINT_VIEW_ROUTE: {
-            return null;
+            return apiBffViewsDefaultSprint();
         }
         case PROJECT_SPRINT_VIEW_ROUTE: {
             const parsed = parseCompareRouteParts(routePathName, PROJECT_SPRINT_VIEW_ROUTE);
