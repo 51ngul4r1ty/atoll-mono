@@ -19,6 +19,8 @@
 .input > .markdownContainer {
     position: relative;
     width: 100%;
+    min-width: 0;
+    overflow-x: auto;
     padding: 0.55rem 0.4rem 0.4rem 0.4rem;
     box-sizing: border-box;
     color: var(--normal-pen-color, black);
