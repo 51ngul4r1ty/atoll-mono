@@ -8,6 +8,13 @@
 
 **Input**: User description: "the style of the project progress (showing dots for sprints and identifying the current sprint with a circle) in the Sprint view could do with some improvement- make it look more like the screenshot provided: when there are more than 10 sprints (it currently only shows 5): It should use abbreviation dotted lines as is shown at the leftmost side of the component in the screenshot; It should show sprints dots and lines before the indicator in a darker gray than ones after the current sprint indicator; it should keep at least 3 before and 3 after sprint dots and lines visible; it should not have dots after the current sprint if there are no sprints in the database; it should have dots on the right side to indicate more are available when they can't all be shown with the max of 10 items; also, the styling should be the exact colors and match as closely as possible and make use of theme tokens as appropriate - make sure light and dark themes work as expected - this is showing the light theme"
 
+## Clarifications
+
+### Session 2026-12-11
+
+- Q: When more than 10 sprints exist and enough sprints exist on both sides to require both left and right abbreviation lines, how should the 9 remaining dot slots around the current sprint be distributed? → A: Centered: 4 dots before, current sprint, 5 dots after.
+- Q: Should individual sprint dots in the progress indicator support hover tooltips or click navigation, or remain purely visual? → A: Clickable dots to switch sprints (plus hover tooltip).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Accurate Project Sprint Progress Visualization (Priority: P1)
@@ -74,11 +81,12 @@ A team member using either light theme or dark theme sees the sprint progress in
 - **FR-003**: System MUST always include the currently viewed sprint as a ringed circle indicator (outer ring, contrasting inner gap, and solid center dot) within the visible window.
 - **FR-004**: System MUST display sprint dots and connecting horizontal lines for sprints *before* the current sprint in a darker gray tone than the sprint dots and connecting horizontal lines *after* the current sprint.
 - **FR-005**: System MUST NOT display any sprint dots or connecting lines after the current sprint indicator when no subsequent sprints exist in the project's database, and MUST NOT display any sprint dots or connecting lines before the current sprint indicator when no prior sprints exist.
-- **FR-006**: When more than 10 sprints exist, System MUST keep at least 3 prior sprint dots (with connecting lines) and at least 3 subsequent sprint dots (with connecting lines) visible around the current sprint, subject to how many prior or subsequent sprints actually exist in the project.
+- **FR-006**: When more than 10 sprints exist, System MUST keep at least 3 prior sprint dots (with connecting lines) and at least 3 subsequent sprint dots (with connecting lines) visible around the current sprint, subject to how many prior or subsequent sprints actually exist in the project. When both sides have sufficient sprints to exceed the 10-item cap, the window MUST center the current sprint with 4 prior sprints, the current sprint, and 5 subsequent sprints.
 - **FR-007**: When earlier sprints exist before the visible 10-item window, System MUST display a dotted abbreviation line (three small horizontal dashes/squares) on the leftmost side of the progress indicator.
 - **FR-008**: When later sprints exist after the visible 10-item window, System MUST display a dotted abbreviation line (three small horizontal dashes/squares) on the rightmost side of the progress indicator.
 - **FR-009**: System MUST style the progress indicator using theme tokens so that light theme closely matches the reference visual (medium slate-gray past dots/lines and left/right abbreviation dots, dark navy outer ring + contrasting inner gap + solid dark navy center dot for the current sprint, and light cool-gray future dots/lines) and dark theme automatically adapts with accessible contrast and clear distinction between past, current, and future states.
 - **FR-010**: System MUST connect adjacent visible sprint dots (and the current sprint indicator) with horizontal bar segments matching the state color of the corresponding side (darker gray on the past/left side of the current sprint, lighter gray on the future/right side of the current sprint).
+- **FR-011**: Each sprint dot (including the current sprint indicator) MUST display a hover tooltip with the sprint's name, and clicking a non-current sprint dot MUST switch the Sprint View to that sprint using the same sprint selection behavior as the header sprint selector.
 
 ### Key Entities
 
@@ -96,6 +104,5 @@ A team member using either light theme or dark theme sees the sprint progress in
 
 ## Assumptions
 
-- The Sprint View header already receives the project's full ordered list of sprints and the currently viewed sprint identifier; this feature focuses on how that data is windowed and styled in the progress indicator.
-- When both sides have more than enough sprints to exceed the 10-item cap (e.g., 10 before and 10 after), any balanced allocation that keeps at least 3 before and 3 after within the 10-item maximum (such as 4 before, current, 5 after — or 3 before, current, 6 after) satisfies the requirement.
-- Existing sprint selection controls (such as the sprint dropdown in the header) continue to handle navigation; this specification covers the visual progress indicator itself.
+- The Sprint View header already receives the project's full ordered list of sprints and the currently viewed sprint identifier; this feature focuses on how that data is windowed, styled, and interacted with in the progress indicator.
+- Clicking a sprint dot triggers the existing sprint-switching flow used by the header sprint selector.
