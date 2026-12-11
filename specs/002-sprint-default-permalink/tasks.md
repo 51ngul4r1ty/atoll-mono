@@ -54,6 +54,7 @@ description: "Task list for Default Sprint Route and Copy Permalink"
 - [ ] T007 [P] [US1] Update `SprintViewContainer` to dispatch `apiBffViewsDefaultSprint()` for `/sprint` and derive the project slug fallback from `sprintViewData.project.name` when switching sprints in `packages/shared/src/views/SprintViewContainer.ts`
 - [ ] T008 [US1] Update `SprintView` to load the default sprint when route params are absent and render the `NO_SELECTED_PROJECT` empty state in `packages/shared/src/views/SprintView.tsx`
 - [ ] T009 [P] [US1] Add unit tests for `defaultSprintViewBffGetHandler` (selected project resolution, `--curr--` parity, `NO_SELECTED_PROJECT`, and `NO_CURRENT_SPRINT`) in `packages/web-app/src/server/api/handlers/views/__tests__/sprintViewBff.test.ts`
+- [ ] T009b [P] [US1] Add unit tests for `buildViewInitializationAction` (`/sprint` route) and `SprintView` default loading / `NO_SELECTED_PROJECT` empty state in `packages/shared/src/views/__tests__/SprintView.test.tsx`
 
 **Checkpoint**: User Story 1 (`/sprint` default project & current sprint) is fully functional and testable independently
 
@@ -70,7 +71,7 @@ description: "Task list for Default Sprint Route and Copy Permalink"
 - [ ] T010 [P] [US2] Create `SprintPermalinkDialog` component and styles (read-only selectable URL input, Copy button with copied confirmation and manual fallback, Close/Escape/backdrop dismiss) in `packages/shared/src/components/molecules/SprintPermalinkDialog.tsx` and `packages/shared/src/components/molecules/SprintPermalinkDialog.module.css`
 - [ ] T011 [P] [US2] Add "Copy Permalink" button and styles to `SprintViewHeader` in `packages/shared/src/components/molecules/SprintViewHeader.tsx` and `packages/shared/src/components/molecules/SprintViewHeader.module.css`
 - [ ] T012 [US2] Compute canonical permalink URL (`${origin}/project/${projectSlug}/sprint/${sprintSlug}`) and wire `SprintPermalinkDialog` state in `packages/shared/src/views/SprintView.tsx`
-- [ ] T013 [P] [US2] Add unit tests for `SprintPermalinkDialog` and `SprintViewHeader` "Copy Permalink" action in `packages/shared/src/components/molecules/__tests__/SprintPermalinkDialog.test.tsx`
+- [ ] T013 [P] [US2] Add unit tests for `SprintPermalinkDialog`, `SprintViewHeader` "Copy Permalink" action, and `SprintView` permalink URL dialog integration in `packages/shared/src/components/molecules/__tests__/SprintPermalinkDialog.test.tsx`
 
 **Checkpoint**: Both User Story 1 and User Story 2 work independently and together
 
