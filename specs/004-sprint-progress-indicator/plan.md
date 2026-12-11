@@ -48,7 +48,9 @@ specs/004-sprint-progress-indicator/
 ```text
 packages/shared/src/
 ├── themes/
-│   └── all.ts                                              # Add sprint-progress theme tokens to Theme, defaultTheme, darkTheme
+│   ├── all.ts                                              # Add sprint-progress theme tokens to Theme, defaultTheme, darkTheme
+│   └── __tests__/
+│       └── all.test.ts                                     # Verify sprint-progress tokens exist in defaultTheme and darkTheme
 ├── utils/
 │   ├── sprintProgressUtils.ts                              # New pure windowing helper (buildSprintProgressWindow)
 │   └── __tests__/
