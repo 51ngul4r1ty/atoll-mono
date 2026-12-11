@@ -8,6 +8,13 @@
 
 **Input**: User description: "the current view only shows tasks in the various columns indicating status, but a story itself without tasks also has a status. To solve this, this view should just show the story in the same way it shows the task today. It should differentiate stories from tasks by leaving the block blank (see mockup screenshot- second one provided here). I've pointed to the two types of backlog item representations in the screenshot with light blue arrows."
 
+## Clarifications
+
+### Session 2026-12-11
+
+- Q: How should the Sprint View handle a taskless story or issue whose status is missing or does not match any of the seven board columns? → A: Show no blank block (leave all seven columns empty for that row).
+- Q: What should happen when a user clicks on a blank story-level status block in the Sprint View? → A: Read-only visual status indicator (no click action).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Display Story Status on Sprint Board When Story Has No Tasks (Priority: P1)
@@ -58,7 +65,7 @@ During a sprint, a team may start tracking a story directly and later break it i
 ### Edge Cases
 
 - **Issues and other backlog item types without tasks**: Backlog items other than stories (such as issues, e.g., `I-108`) that do not have tasks also have a status and follow the exact same rule—displaying a blank block in their current status column.
-- **Story with a status not matching any displayed column**: If a taskless story has a status that does not map cleanly to one of the 7 Sprint View workflow columns (`Not Started`, `In Progress`, `Code Review`, `Testing`, `Accept`, `Ready to Release`, `Released`), the row must remain intact without visual breakage (and if unmapped, no invalid column is created).
+- **Story with a status not matching any displayed column**: If a taskless story has a missing status or a status that does not match one of the 7 Sprint View workflow columns (`Not Started`, `In Progress`, `Code Review`, `Testing`, `Accept`, `Ready to Release`, `Released`), no blank block is displayed (all 7 columns remain empty for that row) and no invalid column is created.
 - **Newly created or unstarted story without tasks**: A newly added story without tasks whose status is `Not Started` displays a blank block in the `Not Started` column rather than leaving the entire row empty.
 - **Story with multiple tasks across different columns**: The presence of tasks in any status suppresses the blank story block; only task cards are displayed.
 
@@ -67,11 +74,12 @@ During a sprint, a team may start tracking a story directly and later break it i
 ### Functional Requirements
 
 - **FR-001**: System MUST display a status block in the Sprint View board for any planned sprint backlog item (story or issue) that has zero tasks, placed in the workflow column corresponding to that backlog item's current status.
-- **FR-002**: System MUST support placing a taskless backlog item's status block in any of the Sprint View workflow status columns (`Not Started`, `In Progress`, `Code Review`, `Testing`, `Accept`, `Ready to Release`, `Released`) that matches the item's status.
+- **FR-002**: System MUST support placing a taskless backlog item's status block in any of the Sprint View workflow status columns (`Not Started`, `In Progress`, `Code Review`, `Testing`, `Accept`, `Ready to Release`, `Released`) that matches the item's status, and MUST leave all seven columns empty if the item's status is missing or does not match any of those columns.
 - **FR-003**: System MUST visually differentiate a taskless backlog item's status block from a task card by rendering the story/backlog item block as blank (omitting the task header bar, task identifier, and task title text).
 - **FR-004**: System MUST continue to display task cards with their existing task details (identifier, title, and task metadata) for backlog items that have one or more tasks.
 - **FR-005**: System MUST NOT display a blank story-level status block when a backlog item has one or more tasks; only its task cards MUST be shown.
 - **FR-006**: System MUST preserve the existing backlog item row header (rank/order, friendly identifier, title, and story points) regardless of whether the row displays a blank story block or task cards.
+- **FR-007**: The blank story-level status block MUST be a read-only visual status indicator with no click action.
 
 ### Key Entities *(include if feature involves data)*
 
@@ -91,4 +99,4 @@ During a sprint, a team may start tracking a story directly and later break it i
 
 - Both stories (`S-...`) and issues (`I-...`) that appear as rows in the Sprint View are treated uniformly as sprint backlog items when they have no tasks.
 - The blank story block uses the same card footprint/positioning within the status column cell as a task card, differing by leaving the card content blank (no dark header bar or task text).
-- Interactive behaviors not explicitly requested (such as drag-and-drop status changes or historical dimmed status blocks from earlier mockup iterations) are out of scope for this specification unless already present in the Sprint View.
+- The blank story block is a read-only visual indicator; interactive behaviors (such as click navigation, drag-and-drop status changes, or historical dimmed status blocks from earlier mockup iterations) are out of scope for this specification.
