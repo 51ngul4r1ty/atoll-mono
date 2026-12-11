@@ -74,9 +74,9 @@
 
 ### Implementation for User Story 2
 
-- [ ] T016 [US2] Support `--curr--` resolution in `sprintByDisplayIdFetcher` using `determineSprintStatus` (`SprintStatus.InProgress`) with deterministic ordering when multiple sprints overlap in `packages/web-app/src/server/api/handlers/fetchers/sprintFetcher.ts`
-- [ ] T017 [US2] Return `200 OK` with `sprint: null` and `emptyReason: "NO_CURRENT_SPRINT"` (plus project sprints list) when `--curr--` has no active sprint in `packages/web-app/src/server/api/handlers/views/sprintViewBff.ts`
-- [ ] T018 [US2] Render non-redirecting empty state for `NO_CURRENT_SPRINT` with navigation to available sprints in `packages/shared/src/views/SprintView.tsx`
+- [X] T016 [US2] Support `--curr--` resolution in `sprintByDisplayIdFetcher` using `determineSprintStatus` (`SprintStatus.InProgress`) with deterministic ordering when multiple sprints overlap in `packages/web-app/src/server/api/handlers/fetchers/sprintFetcher.ts`
+- [X] T017 [US2] Return `200 OK` with `sprint: null` and `emptyReason: "NO_CURRENT_SPRINT"` (plus project sprints list) when `--curr--` has no active sprint in `packages/web-app/src/server/api/handlers/views/sprintViewBff.ts`
+- [X] T018 [US2] Render non-redirecting empty state for `NO_CURRENT_SPRINT` with navigation to available sprints in `packages/shared/src/views/SprintView.tsx`
 
 **Checkpoint**: User Story 2 is functional and independently testable
 
@@ -90,9 +90,9 @@
 
 ### Implementation for User Story 3
 
-- [ ] T019 [US3] Support `--next--` resolution in `sprintByDisplayIdFetcher` selecting the soonest chronological `SprintStatus.NotStarted` sprint in `packages/web-app/src/server/api/handlers/fetchers/sprintFetcher.ts`
-- [ ] T020 [US3] Return `200 OK` with `sprint: null` and `emptyReason: "NO_NEXT_SPRINT"` when `--next--` has no upcoming sprint in `packages/web-app/src/server/api/handlers/views/sprintViewBff.ts`
-- [ ] T021 [US3] Render non-redirecting empty state for `NO_NEXT_SPRINT` in `packages/shared/src/views/SprintView.tsx`
+- [X] T019 [US3] Support `--next--` resolution in `sprintByDisplayIdFetcher` selecting the soonest chronological `SprintStatus.NotStarted` sprint in `packages/web-app/src/server/api/handlers/fetchers/sprintFetcher.ts`
+- [X] T020 [US3] Return `200 OK` with `sprint: null` and `emptyReason: "NO_NEXT_SPRINT"` when `--next--` has no upcoming sprint in `packages/web-app/src/server/api/handlers/views/sprintViewBff.ts`
+- [X] T021 [US3] Render non-redirecting empty state for `NO_NEXT_SPRINT` in `packages/shared/src/views/SprintView.tsx`
 
 **Checkpoint**: User Story 3 is functional and independently testable
 
@@ -106,10 +106,10 @@
 
 ### Implementation for User Story 4
 
-- [ ] T022 [P] [US4] Extend `sprintViewBffGetHandler` to include `triageItems` and `teamMembers` roster in `packages/web-app/src/server/api/handlers/views/sprintViewBff.ts`
-- [ ] T023 [P] [US4] Create `SprintTaskCard` component displaying friendly ID, estimate, title, elapsed time, and assignee avatar in `packages/shared/src/components/molecules/SprintTaskCard.tsx`
-- [ ] T024 [P] [US4] Add `Triage` column rendering (friendly ID, points, category, title, age) to `packages/shared/src/components/organisms/SprintBoard.tsx`
-- [ ] T025 [US4] Add team member avatar roster and standup person-focus indicator state/toggle to `packages/shared/src/components/molecules/SprintViewHeader.tsx` and `packages/shared/src/reducers/sprints/sprintsReducer.ts`
+- [X] T022 [P] [US4] Extend `sprintViewBffGetHandler` to include `triageItems` and `teamMembers` roster in `packages/web-app/src/server/api/handlers/views/sprintViewBff.ts`
+- [X] T023 [P] [US4] Create `SprintTaskCard` component displaying friendly ID, estimate, title, elapsed time, and assignee avatar in `packages/shared/src/components/molecules/SprintTaskCard.tsx`
+- [X] T024 [P] [US4] Add `Triage` column rendering (friendly ID, points, category, title, age) to `packages/shared/src/components/organisms/SprintBoard.tsx`
+- [X] T025 [US4] Add team member avatar roster and standup person-focus indicator state/toggle to `packages/shared/src/components/molecules/SprintViewHeader.tsx` and `packages/shared/src/reducers/sprints/sprintsReducer.ts`
 
 **Checkpoint**: All user stories are functional and independently testable
 
@@ -119,9 +119,9 @@
 
 **Purpose**: Automated unit tests, type checks, and end-to-end quickstart validation
 
-- [ ] T026 [P] Add unit tests for `sprintViewBffGetHandler` covering specific sprint slugs, `--curr--`, `--next--`, empty states, and not-found cases in `packages/web-app/src/server/api/handlers/views/__tests__/sprintViewBff.test.ts`
-- [ ] T027 [P] Add unit tests for `PROJECT_SPRINT_VIEW_ROUTE` matching and `sprintSlugUtils` in `packages/shared/src/utils/__tests__/routeUtils.test.ts`
-- [ ] T028 Run `npm run test-pkg:shared`, `npm run test-pkg:web-app`, and verify all scenarios in `specs/001-sprint-view/quickstart.md`
+- [X] T026 [P] Add unit tests for `sprintViewBffGetHandler` covering specific sprint slugs, `--curr--`, `--next--`, empty states, and not-found cases in `packages/web-app/src/server/api/handlers/views/__tests__/sprintViewBff.test.ts`
+- [X] T027 [P] Add unit tests for `PROJECT_SPRINT_VIEW_ROUTE` matching and `sprintSlugUtils` in `packages/shared/src/utils/__tests__/routeUtils.test.ts`
+- [X] T028 Run `npm run test-pkg:shared`, `npm run test-pkg:web-app`, and verify all scenarios in `specs/001-sprint-view/quickstart.md`
 
 ---
 

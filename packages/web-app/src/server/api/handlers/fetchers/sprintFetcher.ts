@@ -3,7 +3,17 @@ import { StatusCodes } from "http-status-codes";
 import { FindOptions, Op, Transaction } from "sequelize";
 
 // libraries
-import { ApiBacklogItemPart, ApiBacklogItemTask, ApiSprint, isoDateStringToDate, Link, slugifySprintName } from "@atoll/shared";
+import {
+    ApiBacklogItemPart,
+    ApiBacklogItemTask,
+    ApiSprint,
+    DateOnly,
+    determineSprintStatus,
+    isoDateStringToDate,
+    Link,
+    slugifySprintName,
+    SprintStatus
+} from "@atoll/shared";
 
 // consts/enums
 import {
@@ -336,9 +346,27 @@ export const sprintByDisplayIdFetcher = async (projectId: string, sprintDisplayI
         return sprintsResult;
     }
     const normalizedTarget = sprintDisplayId.trim().toLowerCase();
-    const matchingSprint = sprintsResult.data.items.find(
-        (sprint) => slugifySprintName(sprint.name) === normalizedTarget || sprint.id.toLowerCase() === normalizedTarget
-    );
+    const activeSprints = sprintsResult.data.items.filter((sprint) => !sprint.archived);
+    let matchingSprint: ApiSprint | undefined;
+
+    if (normalizedTarget === "--curr--") {
+        matchingSprint = activeSprints.find(
+            (sprint) =>
+                determineSprintStatus(DateOnly.fromISODate(sprint.startdate), DateOnly.fromISODate(sprint.finishdate)) ===
+                SprintStatus.InProgress
+        );
+    } else if (normalizedTarget === "--next--") {
+        matchingSprint = activeSprints.find(
+            (sprint) =>
+                determineSprintStatus(DateOnly.fromISODate(sprint.startdate), DateOnly.fromISODate(sprint.finishdate)) ===
+                SprintStatus.NotStarted
+        );
+    } else {
+        matchingSprint = sprintsResult.data.items.find(
+            (sprint) => slugifySprintName(sprint.name) === normalizedTarget || sprint.id.toLowerCase() === normalizedTarget
+        );
+    }
+
     if (!matchingSprint) {
         return {
             status: StatusCodes.NOT_FOUND,

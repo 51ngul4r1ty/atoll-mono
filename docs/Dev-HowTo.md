@@ -112,10 +112,10 @@ should also make it easier for code-splitting, lazy-loading, etc.
 Steps to Generate SVG Files (if using Affinity Designer)
 --------------------------------------------------------
 
-1. The `atoll-shared` repo contains all the SVG assets and generated components.
-   Use terminal and `cd atoll-shared` to execute all commands below in this
+1. The `shared` package ("./packages/shared") contains all the SVG assets and generated components.
+   Use terminal and `cd ./packages/shared` to execute all commands below in this
    folder.
-2. The original SVG file should be stored in the `/assets` folder.
+2. The original SVG file should be stored in the `./packages/shared/src/assets` folder.
 3. Make sure to name components using the convention:
    `{lowercase-component-name}-icon.svg`, for example `menu-caret-down-icon.svg`
 4. Use `npm run gen:react-svg -- menu-caret-down-icon` to generate the basic

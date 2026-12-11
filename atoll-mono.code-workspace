@@ -34,7 +34,10 @@
         }
     ],
     "settings": {
-        "editor.rulers": [80, 132],
+        "editor.rulers": [
+            80,
+            132
+        ],
         "files.exclude": {
             "packages/": true,
             "**/.DS_Store": true,
@@ -48,15 +51,28 @@
         "editor.formatOnSave": true,
         "editor.defaultFormatter": "esbenp.prettier-vscode",
         "coverage-gutters.showGutterCoverage": true,
-        "coverage-gutters.coverageFileNames": ["lcov.info"],
+        "coverage-gutters.coverageFileNames": [
+            "lcov.info"
+        ],
         "coverage-gutters.coverageReportFileName": "coverage/**/index.html",
         "coverage-gutters.showLineCoverage": false,
         "typescript.tsdk": "node_modules\\typescript\\lib",
         "deno.enable": false,
-        "jest.disabledWorkspaceFolders": ["vscode-extension", "shared", "scripts", "rich-types", "api-types"],
-        "jestrunner.jestPath": "${workspaceFolder:web-app}/../../../node_modules/jest/bin/jest.js"
+        "jest.disabledWorkspaceFolders": [
+            "vscode-extension",
+            "shared",
+            "scripts",
+            "rich-types",
+            "api-types"
+        ],
+        "jestrunner.jestPath": "${workspaceFolder:web-app}/../../../node_modules/jest/bin/jest.js",
+        "[xml]": {
+            "editor.defaultFormatter": "csharpier.csharpier-vscode"
+        }
     },
     "extensions": {
-        "recommendations": ["bierner.markdown-checkbox"]
+        "recommendations": [
+            "bierner.markdown-checkbox"
+        ]
     }
 }

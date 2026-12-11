@@ -40,6 +40,20 @@ export const expandSprintPanel = (sprintId: string): ExpandSprintPanelAction => 
     }
 });
 
+export type ToggleSprintStandupFocusAction = {
+    type: typeof ActionTypes.TOGGLE_SPRINT_STANDUP_FOCUS;
+    payload: {
+        memberId: string;
+    };
+};
+
+export const toggleSprintStandupFocus = (memberId: string): ToggleSprintStandupFocusAction => ({
+    type: ActionTypes.TOGGLE_SPRINT_STANDUP_FOCUS,
+    payload: {
+        memberId
+    }
+});
+
 export enum NewSprintPosition {
     None = 0,
     Before = 1,

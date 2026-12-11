@@ -4,9 +4,17 @@ import { Op } from "sequelize";
 
 // libraries
 import { ApiSprint, DateOnly, determineSprintStatus, slugifySprintName, SprintStatus } from "@atoll/shared";
-import type { SprintViewBacklogItem, SprintViewBffData, SprintViewSummaryItem, SprintViewTaskItem } from "@atoll/api-types";
+import type {
+    SprintViewBacklogItem,
+    SprintViewBffData,
+    SprintViewSummaryItem,
+    SprintViewTaskItem,
+    SprintViewTeamMember,
+    SprintViewTriageItem
+} from "@atoll/api-types";
 
 // data access
+import { AppUserDataModel } from "../../../dataaccess/models/AppUserDataModel";
 import { BacklogItemPartTaskDataModel } from "../../../dataaccess/models/BacklogItemPartTaskDataModel";
 import { BacklogItemTaskDataModel } from "../../../dataaccess/models/BacklogItemTaskDataModel";
 import { mapDbToApiBacklogItemTask } from "../../../dataaccess/mappers/dataAccessToApiMappers";
@@ -29,12 +37,44 @@ const buildSprintSummary = (sprint: ApiSprint): SprintViewSummaryItem => ({
     status: SprintStatus[determineSprintStatus(DateOnly.fromISODate(sprint.startdate), DateOnly.fromISODate(sprint.finishdate))]
 });
 
-const resolveSprintByDisplayId = (sprints: ApiSprint[], sprintDisplayId: string): ApiSprint | null => {
+const resolveSprintByDisplayId = (
+    sprints: ApiSprint[],
+    sprintDisplayId: string
+): { sprint: ApiSprint | null; emptyReason: "NO_CURRENT_SPRINT" | "NO_NEXT_SPRINT" | null } => {
     const normalizedTarget = sprintDisplayId.trim().toLowerCase();
+    const nonArchivedSprints = sprints.filter((sprint) => !sprint.archived);
+
+    if (normalizedTarget === "--curr--") {
+        const currentSprint = nonArchivedSprints.find(
+            (sprint) =>
+                determineSprintStatus(DateOnly.fromISODate(sprint.startdate), DateOnly.fromISODate(sprint.finishdate)) ===
+                SprintStatus.InProgress
+        );
+        return {
+            sprint: currentSprint || null,
+            emptyReason: currentSprint ? null : "NO_CURRENT_SPRINT"
+        };
+    }
+
+    if (normalizedTarget === "--next--") {
+        const nextSprint = nonArchivedSprints.find(
+            (sprint) =>
+                determineSprintStatus(DateOnly.fromISODate(sprint.startdate), DateOnly.fromISODate(sprint.finishdate)) ===
+                SprintStatus.NotStarted
+        );
+        return {
+            sprint: nextSprint || null,
+            emptyReason: nextSprint ? null : "NO_NEXT_SPRINT"
+        };
+    }
+
     const matchBySlugOrId = sprints.find(
         (sprint) => slugifySprintName(sprint.name) === normalizedTarget || sprint.id.toLowerCase() === normalizedTarget
     );
-    return matchBySlugOrId || null;
+    return {
+        sprint: matchBySlugOrId || null,
+        emptyReason: null
+    };
 };
 
 const fetchTasksByPartIds = async (partIds: string[]): Promise<Map<string, SprintViewTaskItem[]>> => {
@@ -116,7 +156,25 @@ export const sprintViewBffGetHandler = async (req: Request, res: Response) => {
 
     const sprints = sprintsResult.data.items;
     const sprintSummaries = sprints.map(buildSprintSummary);
-    const targetSprint = resolveSprintByDisplayId(sprints, sprintDisplayId);
+    const { sprint: targetSprint, emptyReason } = resolveSprintByDisplayId(sprints, sprintDisplayId);
+
+    if (!targetSprint && emptyReason) {
+        const emptyData: SprintViewBffData = {
+            project: {
+                id: project.id,
+                name: project.name
+            },
+            sprint: null,
+            sprints: sprintSummaries,
+            sprintBacklogItems: [],
+            emptyReason
+        };
+        respondWithObj(res, {
+            status: 200,
+            data: emptyData
+        });
+        return;
+    }
 
     if (!targetSprint) {
         respondWithNotFound(res, `Unable to find sprint "${sprintDisplayId}" in project "${project.name}".`);
@@ -148,6 +206,28 @@ export const sprintViewBffGetHandler = async (req: Request, res: Response) => {
         tasks: tasksByPartId.get(item.backlogItemPartId) || []
     }));
 
+    const triageItems: SprintViewTriageItem[] = [];
+    let teamMembers: SprintViewTeamMember[] = [];
+    try {
+        const users = await AppUserDataModel.findAll();
+        teamMembers = users.map((u: any) => {
+            const first = u.firstName || "";
+            const last = u.lastName || "";
+            const displayName = `${first} ${last}`.trim() || u.name || u.id;
+            const initials =
+                first && last
+                    ? `${first[0]}${last[0]}`.toUpperCase()
+                    : displayName.slice(0, 2).toUpperCase();
+            return {
+                id: u.id,
+                displayName,
+                initials
+            };
+        });
+    } catch {
+        teamMembers = [];
+    }
+
     const data: SprintViewBffData = {
         project: {
             id: project.id,
@@ -156,7 +236,9 @@ export const sprintViewBffGetHandler = async (req: Request, res: Response) => {
         sprint: targetSprint as any,
         sprints: sprintSummaries,
         sprintBacklogItems,
-        emptyReason: null
+        emptyReason: null,
+        triageItems,
+        teamMembers
     };
 
     respondWithObj(res, {

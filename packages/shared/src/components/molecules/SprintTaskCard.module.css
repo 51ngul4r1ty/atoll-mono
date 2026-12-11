@@ -1,0 +1,55 @@
+.taskCard {
+    background-color: #ffffff;
+    border: 1px solid #d0d7de;
+    border-radius: 2px;
+    overflow: hidden;
+    font-size: 0.8rem;
+    display: flex;
+    flex-direction: column;
+}
+
+.taskCardHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #183654;
+    color: #ffffff;
+    padding: 0.2rem 0.4rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+.taskCardBody {
+    padding: 0.35rem 0.4rem;
+    color: #1f2937;
+    flex: 1;
+}
+
+.taskCardFooter {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.2rem 0.4rem 0.35rem;
+    font-size: 0.7rem;
+    color: #5c6670;
+}
+
+.assigneeAvatar {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 50%;
+    background-color: #2b547e;
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 700;
+    overflow: hidden;
+}
+
+.assigneeAvatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}

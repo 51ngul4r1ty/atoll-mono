@@ -259,6 +259,7 @@ export const CLEAR_RETURN_ROUTE = "app/clear:return-route";
 export const LOGIN_USER = "app/user:login-user";
 
 export const EXPAND_SPRINT_PANEL = "app/expand:sprint-panel";
+export const TOGGLE_SPRINT_STANDUP_FOCUS = "app/toggle:sprint-standup-focus";
 export const COLLAPSE_SPRINT_PANEL = "app/collapse:sprint-panel";
 
 export const ADD_SPRINT_FORM = "app/add:sprint-form";

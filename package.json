@@ -49,7 +49,8 @@
     "test-all:unit": "npm run test:unit -ws --if-present",
     "test-pkg:shared": "npm run test -w packages/shared",
     "test-pkg:extension": "npm run test -w packages/vscode-extension",
-    "test-pkg:web-app": "npm run test -w packages/web-app"
+    "test-pkg:web-app": "npm run test -w packages/web-app",
+    "gen-react-svg:shared": "npm run gen:react-svg -w packages/shared"
   },
   "author": {
     "name": "Kevin Berry",

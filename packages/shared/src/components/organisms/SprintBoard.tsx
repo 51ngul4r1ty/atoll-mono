@@ -2,13 +2,18 @@
 import * as React from "react";
 
 // interfaces/types
-import type { SprintViewBacklogItem, SprintViewTaskItem } from "@atoll/api-types";
+import type { SprintViewBacklogItem, SprintViewTeamMember, SprintViewTriageItem } from "@atoll/api-types";
+
+// components
+import { SprintTaskCard } from "../molecules/SprintTaskCard";
 
 // styles
 import styles from "./SprintBoard.module.css";
 
 export interface SprintBoardProps {
     backlogItems: SprintViewBacklogItem[];
+    triageItems?: SprintViewTriageItem[];
+    teamMembers?: SprintViewTeamMember[];
 }
 
 const WORKFLOW_COLUMNS = [
@@ -37,68 +42,84 @@ const formatBacklogItemTitle = (item: SprintViewBacklogItem): string => {
     return item.storyPhrase;
 };
 
-const formatTaskEstimate = (hours: number | null): string => {
-    if (hours === null || hours === undefined) {
-        return "";
-    }
-    if (hours < 1) {
-        return `${Math.round(hours * 60)} MINS`;
-    }
-    return hours === 1 ? "1 HR" : `${hours} HRS`;
-};
-
-const renderTaskCard = (task: SprintViewTaskItem) => (
-    <div key={task.id} className={styles.taskCard} data-testid={`sprint-task-${task.friendlyId || task.id}`}>
-        <div className={styles.taskCardHeader}>
-            <span>{task.friendlyId || "TASK"}</span>
-            <span>{formatTaskEstimate(task.hours)}</span>
-        </div>
-        <div className={styles.taskCardBody}>{task.title}</div>
-    </div>
-);
-
-export const SprintBoard: React.FC<SprintBoardProps> = ({ backlogItems }) => {
-    if (!backlogItems.length) {
-        return (
-            <div className={styles.sprintBoard}>
-                <div className={styles.emptyBoard}>No backlog items are planned for this sprint yet.</div>
-            </div>
-        );
-    }
+export const SprintBoard: React.FC<SprintBoardProps> = ({ backlogItems, triageItems = [], teamMembers = [] }) => {
+    const membersById = React.useMemo(() => {
+        const map = new Map<string, SprintViewTeamMember>();
+        teamMembers.forEach((m) => map.set(m.id, m));
+        return map;
+    }, [teamMembers]);
 
     return (
-        <div className={styles.sprintBoard} data-testid="sprint-board">
-            <div className={styles.columnHeaders}>
-                {WORKFLOW_COLUMNS.map((col) => (
-                    <div key={col.key} className={styles.columnHeader}>
-                        {col.label}
-                    </div>
-                ))}
-            </div>
-            {backlogItems.map((item, index) => (
-                <div key={item.backlogItemPartId || item.id} className={styles.backlogRow}>
-                    <div className={styles.backlogRowHeader}>
-                        <div className={styles.backlogRowTitle}>
-                            <span className={styles.rankBadge}>{index + 1}</span>
-                            {item.friendlyId ? <span className={styles.friendlyId}>{item.friendlyId}</span> : null}
-                            <span>{formatBacklogItemTitle(item)}</span>
+        <div className={styles.sprintBoardWrapper} data-testid="sprint-board">
+            {triageItems.length > 0 && (
+                <div className={styles.triageColumn} data-testid="sprint-triage-column">
+                    <div className={styles.triageHeader}>Triage</div>
+                    {triageItems.map((triage) => (
+                        <div key={triage.id} className={styles.triageCard}>
+                            <div className={styles.triageCardHeader}>
+                                <span>{triage.friendlyId || "ISSUE"}</span>
+                                <span>{triage.estimate !== null ? `${triage.estimate} POINTS` : ""}</span>
+                            </div>
+                            <div className={styles.triageCardBody}>
+                                {triage.category ? <div className={styles.triageCardCategory}>{triage.category}</div> : null}
+                                <div>{triage.title}</div>
+                                {triage.ageDays !== null ? <div className={styles.triageCardAge}>{triage.ageDays}d</div> : null}
+                            </div>
                         </div>
-                        <span className={styles.pointsBadge}>
-                            {item.estimate !== null && item.estimate !== undefined ? `${item.estimate} POINTS` : ""}
-                        </span>
-                    </div>
-                    <div className={styles.rowColumns}>
-                        {WORKFLOW_COLUMNS.map((col) => {
-                            const columnTasks = (item.tasks || []).filter((task) => resolveColumnKey(task.status) === col.key);
-                            return (
-                                <div key={col.key} className={styles.statusCell}>
-                                    {columnTasks.map(renderTaskCard)}
-                                </div>
-                            );
-                        })}
-                    </div>
+                    ))}
                 </div>
-            ))}
+            )}
+            <div className={styles.sprintBoard}>
+                {!backlogItems.length ? (
+                    <div className={styles.emptyBoard}>No backlog items are planned for this sprint yet.</div>
+                ) : (
+                    <>
+                        <div className={styles.columnHeaders}>
+                            {WORKFLOW_COLUMNS.map((col) => (
+                                <div key={col.key} className={styles.columnHeader}>
+                                    {col.label}
+                                </div>
+                            ))}
+                        </div>
+                        {backlogItems.map((item, index) => (
+                            <div key={item.backlogItemPartId || item.id} className={styles.backlogRow}>
+                                <div className={styles.backlogRowHeader}>
+                                    <div className={styles.backlogRowTitle}>
+                                        <span className={styles.rankBadge}>{index + 1}</span>
+                                        {item.friendlyId ? <span className={styles.friendlyId}>{item.friendlyId}</span> : null}
+                                        <span>{formatBacklogItemTitle(item)}</span>
+                                    </div>
+                                    <span className={styles.pointsBadge}>
+                                        {item.estimate !== null && item.estimate !== undefined ? `${item.estimate} POINTS` : ""}
+                                    </span>
+                                </div>
+                                <div className={styles.rowColumns}>
+                                    {WORKFLOW_COLUMNS.map((col) => {
+                                        const columnTasks = (item.tasks || []).filter(
+                                            (task) => resolveColumnKey(task.status) === col.key
+                                        );
+                                        return (
+                                            <div key={col.key} className={styles.statusCell}>
+                                                {columnTasks.map((task) => (
+                                                    <SprintTaskCard
+                                                        key={task.id}
+                                                        task={task}
+                                                        assignee={
+                                                            task.assignedToUserId
+                                                                ? membersById.get(task.assignedToUserId) || null
+                                                                : null
+                                                        }
+                                                    />
+                                                ))}
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        ))}
+                    </>
+                )}
+            </div>
         </div>
     );
 };

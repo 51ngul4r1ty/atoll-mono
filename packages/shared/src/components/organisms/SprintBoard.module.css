@@ -1,6 +1,70 @@
-.sprintBoard {
+.sprintBoardWrapper {
+    display: flex;
+    gap: 0.75rem;
     padding: 0.75rem 1.25rem;
     overflow-x: auto;
+    align-items: flex-start;
+}
+
+.triageColumn {
+    width: 180px;
+    flex-shrink: 0;
+    background-color: #aeb9c4;
+    border-radius: 2px;
+    padding-bottom: 0.5rem;
+}
+
+.triageHeader {
+    background-color: #9ba7b4;
+    color: #ffffff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-align: center;
+    padding: 0.35rem 0.5rem;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+}
+
+.triageCard {
+    background-color: #ffffff;
+    margin: 0 0.35rem 0.4rem;
+    border-radius: 2px;
+    overflow: hidden;
+    font-size: 0.8rem;
+}
+
+.triageCardHeader {
+    display: flex;
+    justify-content: space-between;
+    background-color: #183654;
+    color: #ffffff;
+    padding: 0.25rem 0.45rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+.triageCardBody {
+    padding: 0.35rem 0.45rem;
+    color: #1f2937;
+}
+
+.triageCardCategory {
+    font-size: 0.7rem;
+    color: #5c6670;
+    margin-bottom: 0.2rem;
+}
+
+.triageCardAge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #5c6670;
+    margin-top: 0.3rem;
+}
+
+.sprintBoard {
+    flex: 1;
+    min-width: 0;
 }
 
 .columnHeaders {

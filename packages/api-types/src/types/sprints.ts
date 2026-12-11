@@ -64,6 +64,22 @@ export type SprintViewBacklogItem = {
 
 export type SprintViewEmptyReason = "NO_CURRENT_SPRINT" | "NO_NEXT_SPRINT" | null;
 
+export type SprintViewTriageItem = {
+    id: string;
+    friendlyId: string | null;
+    estimate: number | null;
+    category: string | null;
+    title: string;
+    ageDays: number | null;
+};
+
+export type SprintViewTeamMember = {
+    id: string;
+    displayName: string;
+    initials: string;
+    avatarUrl?: string | null;
+};
+
 export type SprintViewBffData = {
     project: {
         id: string;
@@ -73,4 +89,6 @@ export type SprintViewBffData = {
     sprints: SprintViewSummaryItem[];
     sprintBacklogItems: SprintViewBacklogItem[];
     emptyReason: SprintViewEmptyReason;
+    triageItems?: SprintViewTriageItem[];
+    teamMembers?: SprintViewTeamMember[];
 };

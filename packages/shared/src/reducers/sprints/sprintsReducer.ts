@@ -19,6 +19,7 @@ import {
     ExpandSprintPanelAction,
     ShowSprintRangeDatePickerAction,
     ToggleSprintDetailAction,
+    ToggleSprintStandupFocusAction,
     UpdateSprintFieldsAction
 } from "../../actions/sprintActions";
 import type {
@@ -70,6 +71,7 @@ export type SprintViewState = Readonly<{
     loading: boolean;
     error: string | null;
     data: SprintViewBffData | null;
+    focusedMemberId: string | null;
 }>;
 
 export type SprintsState = Readonly<{
@@ -99,7 +101,8 @@ export const sprintsReducerInitialState = Object.freeze<SprintsState>({
     sprintView: {
         loading: false,
         error: null,
-        data: null
+        data: null,
+        focusedMemberId: null
     },
     totalSprintCount: null,
     archivedSprintCount: null
@@ -136,7 +139,8 @@ export const sprintsReducer = (state: SprintsState = sprintsReducerInitialState,
                 draft.sprintView = {
                     loading: true,
                     error: null,
-                    data: draft.sprintView?.data || null
+                    data: draft.sprintView?.data || null,
+                    focusedMemberId: draft.sprintView?.focusedMemberId || null
                 };
                 return;
             }
@@ -145,7 +149,8 @@ export const sprintsReducer = (state: SprintsState = sprintsReducerInitialState,
                 draft.sprintView = {
                     loading: false,
                     error: null,
-                    data: actionTyped.payload.response.data
+                    data: actionTyped.payload.response.data,
+                    focusedMemberId: null
                 };
                 return;
             }
@@ -158,7 +163,20 @@ export const sprintsReducer = (state: SprintsState = sprintsReducerInitialState,
                 draft.sprintView = {
                     loading: false,
                     error: errorMessage,
-                    data: null
+                    data: null,
+                    focusedMemberId: null
+                };
+                return;
+            }
+            case ActionTypes.TOGGLE_SPRINT_STANDUP_FOCUS: {
+                const actionTyped = action as ToggleSprintStandupFocusAction;
+                const targetId = actionTyped.payload.memberId;
+                const currentFocused = draft.sprintView?.focusedMemberId || null;
+                draft.sprintView = {
+                    loading: draft.sprintView?.loading || false,
+                    error: draft.sprintView?.error || null,
+                    data: draft.sprintView?.data || null,
+                    focusedMemberId: currentFocused === targetId ? null : targetId
                 };
                 return;
             }

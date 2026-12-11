@@ -22,6 +22,7 @@ import * as projectFetcher from "../../fetchers/projectFetcher";
 import * as sprintFetcher from "../../fetchers/sprintFetcher";
 import * as sprintBacklogItemFetcher from "../../fetchers/sprintBacklogItemFetcher";
 import { BacklogItemPartTaskDataModel } from "../../../../dataaccess/models/BacklogItemPartTaskDataModel";
+import { AppUserDataModel } from "../../../../dataaccess/models/AppUserDataModel";
 
 describe("Sprint View BFF Handler", () => {
     beforeEach(() => {
@@ -143,6 +144,7 @@ describe("Sprint View BFF Handler", () => {
             }
         } as SprintBacklogItemsResult);
         jest.spyOn(BacklogItemPartTaskDataModel, "findAll").mockResolvedValueOnce([]);
+        jest.spyOn(AppUserDataModel, "findAll").mockResolvedValueOnce([]);
 
         await sprintViewBff.sprintViewBffGetHandler(req, res);
 
@@ -155,6 +157,189 @@ describe("Sprint View BFF Handler", () => {
                     sprints: [expect.objectContaining({ slug: "sprint-26", name: "Sprint 26" })],
                     sprintBacklogItems: [expect.objectContaining({ friendlyId: "S-531", tasks: [] })],
                     emptyReason: null
+                })
+            })
+        );
+    });
+
+    it("should resolve --curr-- to the active in-progress sprint without redirecting", async () => {
+        const req = {} as Request;
+        const sendSpy: any = jest.fn();
+        const res = {
+            status: (code: number) => res,
+            send: sendSpy
+        } as Response;
+
+        const now = new Date();
+        const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+        const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+        const nextWeek = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+        const twoWeeks = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+        jest.spyOn(filterHelper, "getParamsFromRequest").mockReturnValueOnce({
+            projectDisplayId: "halo",
+            sprintDisplayId: "--curr--"
+        });
+        jest.spyOn(projectFetcher, "projectByDisplayIdFetcher").mockResolvedValueOnce({
+            status: StatusCodes.OK,
+            data: { items: [{ id: "proj-1", name: "Halo" } as ApiProject] }
+        });
+        jest.spyOn(sprintFetcher, "fetchSprints").mockResolvedValueOnce({
+            status: StatusCodes.OK,
+            data: {
+                items: [
+                    {
+                        id: "sprint-curr",
+                        projectId: "proj-1",
+                        name: "Sprint 26",
+                        startdate: yesterday,
+                        finishdate: tomorrow
+                    } as ApiSprint,
+                    {
+                        id: "sprint-next",
+                        projectId: "proj-1",
+                        name: "Sprint 27",
+                        startdate: nextWeek,
+                        finishdate: twoWeeks
+                    } as ApiSprint
+                ]
+            }
+        } as SprintItemsResult);
+        jest.spyOn(sprintBacklogItemFetcher, "fetchSprintBacklogItemsWithLinks").mockResolvedValueOnce({
+            status: StatusCodes.OK,
+            data: { items: [] }
+        } as SprintBacklogItemsResult);
+        jest.spyOn(AppUserDataModel, "findAll").mockResolvedValueOnce([]);
+
+        await sprintViewBff.sprintViewBffGetHandler(req, res);
+
+        expect(sendSpy).toHaveBeenCalledWith(
+            expect.objectContaining({
+                status: 200,
+                data: expect.objectContaining({
+                    sprint: expect.objectContaining({ id: "sprint-curr", name: "Sprint 26" }),
+                    emptyReason: null
+                })
+            })
+        );
+    });
+
+    it("should return NO_CURRENT_SPRINT empty state when --curr-- has no active sprint", async () => {
+        const req = {} as Request;
+        const sendSpy: any = jest.fn();
+        const res = {
+            status: (code: number) => res,
+            send: sendSpy
+        } as Response;
+
+        jest.spyOn(filterHelper, "getParamsFromRequest").mockReturnValueOnce({
+            projectDisplayId: "halo",
+            sprintDisplayId: "--curr--"
+        });
+        jest.spyOn(projectFetcher, "projectByDisplayIdFetcher").mockResolvedValueOnce({
+            status: StatusCodes.OK,
+            data: { items: [{ id: "proj-1", name: "Halo" } as ApiProject] }
+        });
+        jest.spyOn(sprintFetcher, "fetchSprints").mockResolvedValueOnce({
+            status: StatusCodes.OK,
+            data: { items: [] }
+        } as SprintItemsResult);
+
+        await sprintViewBff.sprintViewBffGetHandler(req, res);
+
+        expect(sendSpy).toHaveBeenCalledWith(
+            expect.objectContaining({
+                status: 200,
+                data: expect.objectContaining({
+                    sprint: null,
+                    emptyReason: "NO_CURRENT_SPRINT"
+                })
+            })
+        );
+    });
+
+    it("should resolve --next-- to the soonest upcoming sprint without redirecting", async () => {
+        const req = {} as Request;
+        const sendSpy: any = jest.fn();
+        const res = {
+            status: (code: number) => res,
+            send: sendSpy
+        } as Response;
+
+        const now = new Date();
+        const nextWeek = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+        const twoWeeks = new Date(now.getTime() + 14 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+
+        jest.spyOn(filterHelper, "getParamsFromRequest").mockReturnValueOnce({
+            projectDisplayId: "halo",
+            sprintDisplayId: "--next--"
+        });
+        jest.spyOn(projectFetcher, "projectByDisplayIdFetcher").mockResolvedValueOnce({
+            status: StatusCodes.OK,
+            data: { items: [{ id: "proj-1", name: "Halo" } as ApiProject] }
+        });
+        jest.spyOn(sprintFetcher, "fetchSprints").mockResolvedValueOnce({
+            status: StatusCodes.OK,
+            data: {
+                items: [
+                    {
+                        id: "sprint-next",
+                        projectId: "proj-1",
+                        name: "Sprint 27",
+                        startdate: nextWeek,
+                        finishdate: twoWeeks
+                    } as ApiSprint
+                ]
+            }
+        } as SprintItemsResult);
+        jest.spyOn(sprintBacklogItemFetcher, "fetchSprintBacklogItemsWithLinks").mockResolvedValueOnce({
+            status: StatusCodes.OK,
+            data: { items: [] }
+        } as SprintBacklogItemsResult);
+        jest.spyOn(AppUserDataModel, "findAll").mockResolvedValueOnce([]);
+
+        await sprintViewBff.sprintViewBffGetHandler(req, res);
+
+        expect(sendSpy).toHaveBeenCalledWith(
+            expect.objectContaining({
+                status: 200,
+                data: expect.objectContaining({
+                    sprint: expect.objectContaining({ id: "sprint-next", name: "Sprint 27" }),
+                    emptyReason: null
+                })
+            })
+        );
+    });
+
+    it("should return NO_NEXT_SPRINT empty state when --next-- has no upcoming sprint", async () => {
+        const req = {} as Request;
+        const sendSpy: any = jest.fn();
+        const res = {
+            status: (code: number) => res,
+            send: sendSpy
+        } as Response;
+
+        jest.spyOn(filterHelper, "getParamsFromRequest").mockReturnValueOnce({
+            projectDisplayId: "halo",
+            sprintDisplayId: "--next--"
+        });
+        jest.spyOn(projectFetcher, "projectByDisplayIdFetcher").mockResolvedValueOnce({
+            status: StatusCodes.OK,
+            data: { items: [{ id: "proj-1", name: "Halo" } as ApiProject] }
+        });
+        jest.spyOn(sprintFetcher, "fetchSprints").mockResolvedValueOnce({
+            status: StatusCodes.OK,
+            data: { items: [] }
+        } as SprintItemsResult);
+
+        await sprintViewBff.sprintViewBffGetHandler(req, res);
+
+        expect(sendSpy).toHaveBeenCalledWith(
+            expect.objectContaining({
+                status: 200,
+                data: expect.objectContaining({
+                    sprint: null,
+                    emptyReason: "NO_NEXT_SPRINT"
                 })
             })
         );

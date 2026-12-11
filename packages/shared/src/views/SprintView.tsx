@@ -26,11 +26,13 @@ export interface SprintViewStateProps {
     loading: boolean;
     error: string | null;
     sprintViewData: SprintViewBffData | null;
+    focusedMemberId: string | null;
 }
 
 export interface SprintViewDispatchProps {
     onLoaded: (projectDisplayId: string, sprintDisplayId: string) => void;
     onSelectSprint: (projectDisplayId: string, sprintSlug: string) => void;
+    onToggleStandupFocus: (memberId: string) => void;
 }
 
 export type SprintViewProps = SprintViewStateProps & SprintViewDispatchProps;
@@ -46,6 +48,37 @@ export const SprintView: React.FC<SprintViewProps> = (props) => {
 
     const resolvedSprint = props.sprintViewData?.sprint || null;
     const pageTitle = resolvedSprint ? `Sprint View - ${resolvedSprint.name}` : "Sprint View";
+
+    const renderEmptyState = () => {
+        const emptyReason = props.sprintViewData?.emptyReason;
+        const availableSprints = props.sprintViewData?.sprints || [];
+        const message =
+            emptyReason === "NO_CURRENT_SPRINT"
+                ? "No sprint is currently in progress for this project."
+                : emptyReason === "NO_NEXT_SPRINT"
+                  ? "No upcoming sprint is scheduled for this project."
+                  : "No matching sprint found.";
+
+        return (
+            <div style={{ padding: "2rem", textAlign: "center" }} data-testid="sprint-view-empty">
+                <p>{message}</p>
+                {availableSprints.length > 0 && projectDisplayId && (
+                    <div style={{ marginTop: "1rem", display: "flex", gap: "0.5rem", justifyContent: "center", flexWrap: "wrap" }}>
+                        {availableSprints.map((s) => (
+                            <button
+                                key={s.id}
+                                type="button"
+                                onClick={() => props.onSelectSprint(projectDisplayId, s.slug)}
+                                style={{ padding: "0.35rem 0.75rem", cursor: "pointer" }}
+                            >
+                                {s.name}
+                            </button>
+                        ))}
+                    </div>
+                )}
+            </div>
+        );
+    };
 
     const renderBody = () => {
         if (!projectDisplayId || !sprintDisplayId) {
@@ -69,11 +102,7 @@ export const SprintView: React.FC<SprintViewProps> = (props) => {
             return null;
         }
         if (!resolvedSprint) {
-            return (
-                <div style={{ padding: "2rem", textAlign: "center" }} data-testid="sprint-view-empty">
-                    No matching sprint found.
-                </div>
-            );
+            return renderEmptyState();
         }
         return (
             <>
@@ -81,9 +110,16 @@ export const SprintView: React.FC<SprintViewProps> = (props) => {
                     projectName={props.sprintViewData.project.name}
                     sprint={resolvedSprint}
                     sprints={props.sprintViewData.sprints}
+                    teamMembers={props.sprintViewData.teamMembers}
+                    focusedMemberId={props.focusedMemberId}
                     onSelectSprint={(sprintSlug) => props.onSelectSprint(projectDisplayId, sprintSlug)}
+                    onToggleStandupFocus={props.onToggleStandupFocus}
                 />
-                <SprintBoard backlogItems={props.sprintViewData.sprintBacklogItems} />
+                <SprintBoard
+                    backlogItems={props.sprintViewData.sprintBacklogItems}
+                    triageItems={props.sprintViewData.triageItems}
+                    teamMembers={props.sprintViewData.teamMembers}
+                />
             </>
         );
     };

@@ -9,6 +9,7 @@ import { StateTree } from "../reducers/rootReducer";
 
 // actions
 import { apiBffViewsSprint } from "../actions/apiBffViewsSprint";
+import { toggleSprintStandupFocus } from "../actions/sprintActions";
 
 // selectors
 import { getSprintViewState } from "../selectors/sprintSelectors";
@@ -36,7 +37,8 @@ const mapStateToProps = (state: StateTree, ownProps: SprintViewContainerOwnProps
         sprintDisplayId: ownProps.match?.params?.sprintDisplayId || null,
         loading: sprintViewState?.loading || false,
         error: sprintViewState?.error || null,
-        sprintViewData: sprintViewState?.data || null
+        sprintViewData: sprintViewState?.data || null,
+        focusedMemberId: sprintViewState?.focusedMemberId || null
     };
 };
 
@@ -47,6 +49,9 @@ const mapDispatchToProps = (dispatch: Dispatch): SprintViewDispatchProps => {
         },
         onSelectSprint: (projectDisplayId: string, sprintSlug: string) => {
             dispatch(push(`/project/${encodeForUrl(projectDisplayId)}/sprint/${encodeForUrl(sprintSlug)}`));
+        },
+        onToggleStandupFocus: (memberId: string) => {
+            dispatch(toggleSprintStandupFocus(memberId));
         }
     };
 };
