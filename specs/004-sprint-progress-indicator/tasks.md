@@ -22,7 +22,7 @@ description: "Task list for Sprint Progress Indicator Styling & Windowing"
 
 **Purpose**: Verify baseline build and test health in `@atoll/shared`
 
-- [ ] T001 Verify baseline TypeScript check and Jest unit tests pass in `packages/shared/package.json` (`npm --workspace=@atoll/shared run test`)
+- [X] T001 Verify baseline TypeScript check and Jest unit tests pass in `packages/shared/package.json` (`npm --workspace=@atoll/shared run test`)
 
 ---
 
@@ -32,8 +32,8 @@ description: "Task list for Sprint Progress Indicator Styling & Windowing"
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete
 
-- [ ] T002 Add `--sprint-progress-past-color`, `--sprint-progress-current-color`, `--sprint-progress-current-gap-color`, and `--sprint-progress-future-color` to `Theme`, `defaultTheme`, and `darkTheme` in `packages/shared/src/themes/all.ts`
-- [ ] T003 [P] Create `SprintProgressItem`, `SprintProgressWindow`, and base chronological `startdate` sorting in `packages/shared/src/utils/sprintProgressUtils.ts`
+- [X] T002 Add `--sprint-progress-past-color`, `--sprint-progress-current-color`, `--sprint-progress-current-gap-color`, and `--sprint-progress-future-color` to `Theme`, `defaultTheme`, and `darkTheme` in `packages/shared/src/themes/all.ts`
+- [X] T003 [P] Create `SprintProgressItem`, `SprintProgressWindow`, and base chronological `startdate` sorting in `packages/shared/src/utils/sprintProgressUtils.ts`
 
 **Checkpoint**: Theme tokens and windowing module skeleton ready — user story implementation can begin
 
@@ -47,14 +47,14 @@ description: "Task list for Sprint Progress Indicator Styling & Windowing"
 
 ### Tests for User Story 1
 
-- [ ] T004 [P] [US1] Add unit tests for `buildSprintProgressWindow` (empty/unmatched sprint, single sprint, <=10 sprints, chronological ordering) in `packages/shared/src/utils/__tests__/sprintProgressUtils.test.ts`
-- [ ] T005 [P] [US1] Add component tests for `SprintViewHeader` (dynamic dot count, zero trailing dots on final sprint, hover tooltip `title`/`aria-label`, click-to-switch-sprint) in `packages/shared/src/components/molecules/__tests__/SprintViewHeader.test.tsx`
+- [X] T004 [P] [US1] Add unit tests for `buildSprintProgressWindow` (empty/unmatched sprint, single sprint, <=10 sprints, chronological ordering) in `packages/shared/src/utils/__tests__/sprintProgressUtils.test.ts`
+- [X] T005 [P] [US1] Add component tests for `SprintViewHeader` (dynamic dot count, zero trailing dots on final sprint, hover tooltip `title`/`aria-label`, click-to-switch-sprint) in `packages/shared/src/components/molecules/__tests__/SprintViewHeader.test.tsx`
 
 ### Implementation for User Story 1
 
-- [ ] T006 [US1] Implement `buildSprintProgressWindow` core logic for <=10 sprints and `past`/`current`/`future` state assignment in `packages/shared/src/utils/sprintProgressUtils.ts`
-- [ ] T007 [US1] Update `SprintViewHeader` to render dynamic interactive sprint dot buttons (`title`, `aria-label`, `aria-current`, `onClick`) and connecting horizontal lines in `packages/shared/src/components/molecules/SprintViewHeader.tsx`
-- [ ] T008 [US1] Update dot, current sprint ringed circle + center dot, and connecting bar styles in `packages/shared/src/components/molecules/SprintViewHeader.module.css`
+- [X] T006 [US1] Implement `buildSprintProgressWindow` core logic for <=10 sprints and `past`/`current`/`future` state assignment in `packages/shared/src/utils/sprintProgressUtils.ts`
+- [X] T007 [US1] Update `SprintViewHeader` to render dynamic interactive sprint dot buttons (`title`, `aria-label`, `aria-current`, `onClick`) and connecting horizontal lines in `packages/shared/src/components/molecules/SprintViewHeader.tsx`
+- [X] T008 [US1] Update dot, current sprint ringed circle + center dot, and connecting bar styles in `packages/shared/src/components/molecules/SprintViewHeader.module.css`
 
 **Checkpoint**: User Story 1 is independently functional and testable (MVP complete)
 
@@ -68,14 +68,14 @@ description: "Task list for Sprint Progress Indicator Styling & Windowing"
 
 ### Tests for User Story 2
 
-- [ ] T009 [P] [US2] Add unit tests for `buildSprintProgressWindow` (>10 sprints at start, near-start, centered 4/1/5 middle, near-end, and final positions, plus `showLeftEllipsis`/`showRightEllipsis`) in `packages/shared/src/utils/__tests__/sprintProgressUtils.test.ts`
-- [ ] T010 [P] [US2] Add component tests for `SprintViewHeader` verifying 10-dot cap and `sprint-timeline-left-ellipsis` / `sprint-timeline-right-ellipsis` rendering in `packages/shared/src/components/molecules/__tests__/SprintViewHeader.test.tsx`
+- [X] T009 [P] [US2] Add unit tests for `buildSprintProgressWindow` (>10 sprints at start, near-start, centered 4/1/5 middle, near-end, and final positions, plus `showLeftEllipsis`/`showRightEllipsis`) in `packages/shared/src/utils/__tests__/sprintProgressUtils.test.ts`
+- [X] T010 [P] [US2] Add component tests for `SprintViewHeader` verifying 10-dot cap and `sprint-timeline-left-ellipsis` / `sprint-timeline-right-ellipsis` rendering in `packages/shared/src/components/molecules/__tests__/SprintViewHeader.test.tsx`
 
 ### Implementation for User Story 2
 
-- [ ] T011 [US2] Implement >10 sprint windowing (4-before/5-after centering, boundary clamping, and `showLeftEllipsis`/`showRightEllipsis` flags) in `packages/shared/src/utils/sprintProgressUtils.ts`
-- [ ] T012 [US2] Render left and right 3-square abbreviation indicators when `showLeftEllipsis` / `showRightEllipsis` are true in `packages/shared/src/components/molecules/SprintViewHeader.tsx`
-- [ ] T013 [US2] Add CSS styles for the 3-square abbreviation dotted lines in `packages/shared/src/components/molecules/SprintViewHeader.module.css`
+- [X] T011 [US2] Implement >10 sprint windowing (4-before/5-after centering, boundary clamping, and `showLeftEllipsis`/`showRightEllipsis` flags) in `packages/shared/src/utils/sprintProgressUtils.ts`
+- [X] T012 [US2] Render left and right 3-square abbreviation indicators when `showLeftEllipsis` / `showRightEllipsis` are true in `packages/shared/src/components/molecules/SprintViewHeader.tsx`
+- [X] T013 [US2] Add CSS styles for the 3-square abbreviation dotted lines in `packages/shared/src/components/molecules/SprintViewHeader.module.css`
 
 **Checkpoint**: User Stories 1 and 2 both work independently
 
@@ -89,11 +89,11 @@ description: "Task list for Sprint Progress Indicator Styling & Windowing"
 
 ### Tests for User Story 3
 
-- [ ] T014 [P] [US3] Add unit test verifying `defaultTheme` and `darkTheme` both define all `--sprint-progress-*` tokens with distinct contrast values in `packages/shared/src/themes/__tests__/all.test.ts`
+- [X] T014 [P] [US3] Add unit test verifying `defaultTheme` and `darkTheme` both define all `--sprint-progress-*` tokens with distinct contrast values in `packages/shared/src/themes/__tests__/all.test.ts`
 
 ### Implementation for User Story 3
 
-- [ ] T015 [US3] Audit and refine `packages/shared/src/components/molecules/SprintViewHeader.module.css` so all progress indicator colors, focus rings, and header borders/backgrounds use `--sprint-progress-*` and `--normal-*` theme tokens
+- [X] T015 [US3] Audit and refine `packages/shared/src/components/molecules/SprintViewHeader.module.css` so all progress indicator colors, focus rings, and header borders/backgrounds use `--sprint-progress-*` and `--normal-*` theme tokens
 
 **Checkpoint**: All user stories (US1, US2, US3) are independently functional and theme-consistent
 
@@ -103,7 +103,7 @@ description: "Task list for Sprint Progress Indicator Styling & Windowing"
 
 **Purpose**: Final verification across type-checking, unit tests, and bundle build
 
-- [ ] T016 Run full `@atoll/shared` type-check, unit tests, and Rollup build (`npm --workspace=@atoll/shared run test && npm --workspace=@atoll/shared run build`) and verify steps in `specs/004-sprint-progress-indicator/quickstart.md`
+- [X] T016 Run full `@atoll/shared` type-check, unit tests, and Rollup build (`npm --workspace=@atoll/shared run test && npm --workspace=@atoll/shared run build`) and verify steps in `specs/004-sprint-progress-indicator/quickstart.md`
 
 ---
 

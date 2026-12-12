@@ -3,8 +3,9 @@
     align-items: center;
     justify-content: space-between;
     padding: 0.75rem 1.25rem;
-    background-color: var(--panel-bg-color, #ffffff);
-    border-bottom: 1px solid var(--border-color, #d8dee4);
+    background-color: var(--normal-page-color, #ffffff);
+    color: var(--normal-pen-color, #111827);
+    border-bottom: 1px solid var(--normal-light-border-color, #d8dee4);
     gap: 1rem;
     flex-wrap: wrap;
 }
@@ -17,8 +18,9 @@
 }
 
 .sprintSelect {
-    font-size: 1.1rem;
-    font-weight: 600;
+    font-family: inherit;
+    font-size: 1.15rem;
+    font-weight: var(--primary-bold-font-weight, 600);
     padding: 0.25rem 0.5rem;
     border: 1px solid transparent;
     border-radius: 4px;
@@ -29,33 +31,109 @@
 
 .sprintSelect:hover,
 .sprintSelect:focus {
-    border-color: var(--border-color, #c4cdd5);
+    border-color: var(--normal-light-border-color, #c4cdd5);
 }
 
 .dateRange {
-    font-size: 0.95rem;
-    color: var(--muted-text-color, #5c6670);
+    font-size: 1.15rem;
+    min-width: 22rem;
+    color: var(--normal-pen-disabled-color, #5c6670);
 }
 
 .timeline {
     display: flex;
     align-items: center;
-    gap: 0.35rem;
+}
+
+.timelineEllipsis {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.timelineEllipsisLeft {
+    margin-right: 4px;
+}
+
+.timelineEllipsisRight {
+    margin-left: 4px;
+}
+
+.timelineEllipsisSquare {
+    width: 3px;
+    height: 3px;
+    background-color: var(--sprint-progress-past-color, #8492a6);
+    display: inline-block;
 }
 
 .timelineDot {
     width: 8px;
     height: 8px;
+    padding: 0;
+    border: none;
     border-radius: 50%;
-    background-color: #c4cdd5;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.12s ease;
+}
+
+.timelineDot:hover,
+.timelineDot:focus-visible {
+    transform: scale(1.15);
+    outline: 2px solid var(--sprint-progress-current-color, #0f2942);
+    outline-offset: 2px;
+}
+
+.timelineDotPast {
+    background-color: var(--sprint-progress-past-color, #8492a6);
+}
+
+.timelineDotFuture {
+    background-color: var(--sprint-progress-future-color, #dce2e8);
 }
 
 .timelineDotActive {
-    width: 11px;
-    height: 11px;
+    width: 16px;
+    height: 16px;
+    padding: 0;
     border-radius: 50%;
-    border: 2px solid #2b3a4a;
-    background-color: #ffffff;
+    border: 2px solid var(--sprint-progress-current-color, #0f2942);
+    background-color: var(--sprint-progress-current-gap-color, #ffffff);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: default;
+    flex-shrink: 0;
+}
+
+.timelineDotActive::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--sprint-progress-current-color, #0f2942);
+    display: block;
+}
+
+.timelineDotActive:focus-visible {
+    outline: 2px solid var(--sprint-progress-current-color, #0f2942);
+    outline-offset: 2px;
+}
+
+.timelineLine {
+    width: 11px;
+    height: 2px;
+    margin: 0 2px;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.timelineLinePast {
+    background-color: var(--sprint-progress-past-color, #8492a6);
+}
+
+.timelineLineFuture {
+    background-color: var(--sprint-progress-future-color, #dce2e8);
 }
 
 .teamRoster {
@@ -93,15 +171,23 @@
 }
 
 .copyPermalinkButton {
-    padding: 0.25rem 0.65rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
     border-radius: 4px;
-    border: 1px solid var(--border-color, #c4cdd5);
+    border: 1px solid transparent;
     background-color: transparent;
-    color: inherit;
-    font-size: 0.85rem;
+    color: var(--normal-pen-disabled-color, #5c6670);
     cursor: pointer;
+    transition: color 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
 }
 
-.copyPermalinkButton:hover {
-    background-color: rgba(0, 0, 0, 0.05);
+.copyPermalinkButton:hover,
+.copyPermalinkButton:focus-visible {
+    color: var(--normal-pen-color, #111827);
+    background-color: var(--normal-focus-page-color, rgba(0, 0, 0, 0.05));
+    border-color: var(--normal-light-border-color, #c4cdd5);
 }
