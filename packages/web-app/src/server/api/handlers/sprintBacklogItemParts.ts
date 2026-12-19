@@ -29,6 +29,7 @@ import {
     addBacklogItemPartToNextSprint,
     fetchSprintBacklogItemsWithNested,
     filterAndReturnDbBacklogItemAndSprint,
+    moveIncompleteTasksToPart,
     updateBacklogItemWithPartCount,
     updateNextSprintStats
 } from "./helpers/sprintBacklogItemPartsHelper";
@@ -84,7 +85,10 @@ export const sprintBacklogItemPartsPostHandler = async (req: Request, res: Respo
         let apiBacklogItemForAddedPart: ApiBacklogItem;
         let sprintStats: ApiSprintStats;
         if (!hasAborted(handlerContext)) {
-            const { dbBacklogItem, dbSprint } = filterAndReturnDbBacklogItemAndSprint(sprintBacklogItemsWithNested, backlogItemId);
+            const { dbBacklogItem, dbBacklogItemPart, dbSprint } = filterAndReturnDbBacklogItemAndSprint(
+                sprintBacklogItemsWithNested,
+                backlogItemId
+            );
 
             apiBacklogItemForAddedPart = mapDbToApiBacklogItem(dbBacklogItem);
             const backlogItemForAddedPart = mapApiItemToBacklogItem(apiBacklogItemForAddedPart);
@@ -97,6 +101,11 @@ export const sprintBacklogItemPartsPostHandler = async (req: Request, res: Respo
                 );
             } else {
                 const backlogItemPart = await addBacklogItemPart(dbBacklogItem, handlerContext.transactionContext.transaction);
+                await moveIncompleteTasksToPart(
+                    dbBacklogItemPart.id,
+                    backlogItemPart.id,
+                    handlerContext.transactionContext.transaction
+                );
 
                 addedBacklogItemPart = mapDbToApiBacklogItemPart(backlogItemPart);
                 const addToNextSprintResult = await addBacklogItemPartToNextSprint(
