@@ -19,6 +19,7 @@ import { buildFullUri } from "../utils/apiLinkHelper";
 export const ResourceTypes = {
     BACKLOG_ITEM: "backlogItems",
     BACKLOG_ITEM_PART: "backlogItemParts",
+    BACKLOG_ITEM_TASK: "backlogItemTasks",
     SPRINT: "sprints"
 };
 
@@ -43,7 +44,8 @@ export const apiLinksReducerInitialState = Object.freeze<ApiLinkState>({
     linksByType: {
         backlogItems: {},
         sprints: {},
-        backlogItemParts: {}
+        backlogItemParts: {},
+        backlogItemTasks: {}
     }
 });
 
@@ -103,6 +105,9 @@ export const processItem = <T extends ApiItemWithLinks & ItemWithId>(
     if (item.links?.length) {
         item.links.forEach((link) => {
             if (link.rel === "self") {
+                if (!draft.linksByType[itemTypeLinkName] && Object.values(ResourceTypes).includes(itemTypeLinkName)) {
+                    draft.linksByType[itemTypeLinkName] = {};
+                }
                 const resourceLinks = draft.linksByType[itemTypeLinkName];
                 if (!resourceLinks) {
                     throw new Error(`Unable to find linksByType base entry for ${itemTypeLinkName}`);
@@ -215,6 +220,21 @@ export const apiLinksReducer = (state: ApiLinkState = apiLinksReducerInitialStat
                     actionTyped.meta,
                     "apiLinksReducer - API_GET_BFF_VIEWS_BACKLOG_ITEM_SUCCESS (sprints)"
                 );
+                const taskItems = payload.response.data.backlogItemPartsAndSprints.reduce((acc, partAndSprint) => {
+                    if (partAndSprint.tasks?.length) {
+                        acc.push(...partAndSprint.tasks);
+                    }
+                    return acc;
+                }, []);
+                if (taskItems.length) {
+                    processItems(
+                        ResourceTypes.BACKLOG_ITEM_TASK,
+                        taskItems,
+                        draft,
+                        actionTyped.meta,
+                        "apiLinksReducer - API_GET_BFF_VIEWS_BACKLOG_ITEM_SUCCESS (backlog item tasks)"
+                    );
+                }
                 return;
             }
         }

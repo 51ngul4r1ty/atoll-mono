@@ -1,6 +1,7 @@
 // interfaces/types
 import type { BacklogItem, BacklogItemInSprint } from "../../types/backlogItemTypes";
 import type { BacklogItemPart } from "../../types/backlogItemPartTypes";
+import type { BacklogItemTask } from "../../types/backlogItemTaskTypes";
 import type { Sprint } from "../sprints/sprintsReducerTypes";
 import type { WebsocketPushNotificationData } from "../../types/pushTypes";
 
@@ -9,9 +10,20 @@ import { PushState, Source } from "../../reducers/enums";
 
 export type SelectedBacklogItems = string[];
 
+export interface EditableBacklogItemTask extends BacklogItemTask {
+    editing?: boolean;
+    saving: boolean;
+    instanceId?: number | null;
+}
+
+export interface SaveableBacklogItemTask extends EditableBacklogItemTask {
+    saved?: boolean;
+}
+
 export type BacklogItemPartAndSprint = {
     part: BacklogItemPart;
     sprint: Sprint;
+    tasks?: SaveableBacklogItemTask[];
 };
 
 export type BacklogItemPartUiState = {
@@ -33,6 +45,9 @@ export type BacklogItemsState = Readonly<{
     savedCurrentItem: SaveableBacklogItem;
     openedDetailMenuBacklogItemId: string | null;
     openedDetailMenuBacklogItemPartId: string | null;
+    openedDetailMenuBacklogItemTaskId: string | null;
+    bulkAddTasksPartId: string | null;
+    bulkAddTasksSaving: boolean;
     joinUnallocatedPartsInProgress: boolean;
 }>;
 
