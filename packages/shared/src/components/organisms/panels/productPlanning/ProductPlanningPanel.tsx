@@ -16,6 +16,7 @@ import {
     buildDividerKey
 } from "../../../molecules/cards/BacklogItemCard";
 import { SimpleDivider } from "../../../atoms/dividers/SimpleDivider";
+import { MilestoneMarker } from "../../../molecules/dividers/MilestoneMarker";
 import { NoContentMessage } from "../../../atoms/text/NoContentMessage";
 
 // consts/enums
@@ -60,6 +61,11 @@ import {
     getDragItemIdUnderTarget,
     getDragItemOffsetTop,
     getDragItemWidth,
+    getDragMilestoneDocumentTop,
+    getDragMilestoneId,
+    getDragMilestoneOffsetTop,
+    getDragMilestoneWidth,
+    getMarkerDropSlotUnderDocumentY,
     handleScroll,
     preventDefault,
     scrollDown,
@@ -67,6 +73,12 @@ import {
     targetIsDragButton
 } from "./productPlanningPanelUtils";
 import { addActionButtons } from "./productPlanningPanelJsxUtils";
+import {
+    computeMilestoneMarkerDropUpdates,
+    computeMilestoneMarkers,
+    computeValidMarkerDropRange,
+    MarkerDropRange
+} from "./milestoneMarkerUtils";
 import { productBacklogItemMenuBuilder } from "../../../common/itemMenuBuilders";
 
 /* exported components */
@@ -106,7 +118,6 @@ export const buildDragBacklogItemElt = (
             titleText={item.storyPhrase}
             totalParts={item.totalParts}
             unallocatedParts={item.unallocatedParts}
-            milestonePillText={item.milestoneText}
             width={width}
         />
     );
@@ -145,6 +156,14 @@ export const InnerProductPlanningPanel: React.FC<ProductPlanningPanelProps> = (p
     const setItemCardWidth = (data) => {
         itemCardWidthRef.current = data;
     };
+    const allItemsRef = React.useRef(props.allItems);
+    allItemsRef.current = props.allItems;
+    const milestonesRef = React.useRef(props.milestones);
+    milestonesRef.current = props.milestones;
+    const onMoveMilestoneMarkerRef = React.useRef(props.onMoveMilestoneMarker);
+    onMoveMilestoneMarkerRef.current = props.onMoveMilestoneMarker;
+    const dragMilestoneNameRef = React.useRef<string | null>(null);
+    const dragMilestoneRangeRef = React.useRef<MarkerDropRange | null>(null);
 
     // 2. Refs that are used for re-rendering
 
@@ -185,7 +204,30 @@ export const InnerProductPlanningPanel: React.FC<ProductPlanningPanelProps> = (p
         dragItemClientYRef.current = data;
         _setDragItemClientY(data);
     };
+    const [dragMilestoneId, _setDragMilestoneId] = useState<string | null>(null);
+    const dragMilestoneIdRef = React.useRef<string | null>(null);
+    const setDragMilestoneId = (data: string | null) => {
+        dragMilestoneIdRef.current = data;
+        _setDragMilestoneId(data);
+    };
+    const [dragOverMarkerSlot, _setDragOverMarkerSlot] = useState<number | null>(null);
+    const dragOverMarkerSlotRef = React.useRef<number | null>(null);
+    const setDragOverMarkerSlot = (data: number | null) => {
+        dragOverMarkerSlotRef.current = data;
+        _setDragOverMarkerSlot(data);
+    };
     // #endregion
+
+    const resetDragState = React.useCallback(() => {
+        setIsDragging(false);
+        setDragStartClientY(null);
+        setDragItemId(null);
+        setDragOverItemId(null);
+        setDragMilestoneId(null);
+        setDragOverMarkerSlot(null);
+        dragMilestoneNameRef.current = null;
+        dragMilestoneRangeRef.current = null;
+    }, []);
 
     useRecursiveTimeout(() => {
         if (isDraggingRef.current) {
@@ -225,6 +267,30 @@ export const InnerProductPlanningPanel: React.FC<ProductPlanningPanelProps> = (p
         const logContainer = logger.info(`onMouseDown:${clientY}`, [loggingTags.DRAG_BACKLOGITEM]);
         if (targetIsDragButton(e)) {
             logger.info("target is drag button", [loggingTags.DRAG_BACKLOGITEM], logContainer);
+            const milestoneId = getDragMilestoneId(e.target);
+            if (milestoneId) {
+                const markers = computeMilestoneMarkers(allItemsRef.current, milestonesRef.current);
+                const marker = markers.find((m) => m.milestoneId === milestoneId);
+                const range = computeValidMarkerDropRange(allItemsRef.current, milestoneId);
+                if (marker && range) {
+                    const width = getDragMilestoneWidth(e.target);
+                    const top = getDragMilestoneDocumentTop(e.target);
+                    const offsetTop = getDragMilestoneOffsetTop(e.target);
+                    setDragItemOffsetTop(offsetTop);
+                    setDragItemStartOffsetTop(offsetTop);
+                    setDragItemDocumentTop(top);
+                    setDragItemStartDocumentTop(top);
+                    setDragStartClientY(clientY);
+                    setDragStartScrollY(window.scrollY);
+                    setItemCardWidth(width);
+                    setDragMilestoneId(milestoneId);
+                    dragMilestoneNameRef.current = marker.milestoneName;
+                    dragMilestoneRangeRef.current = range;
+                    setDragOverMarkerSlot(range.fromSlotIndex);
+                }
+                preventDefault(e);
+                return false;
+            }
             const id = getDragItemId(e.target);
             if (id) {
                 const width = getDragItemWidth(e.target);
@@ -278,10 +344,20 @@ export const InnerProductPlanningPanel: React.FC<ProductPlanningPanelProps> = (p
                 setDragItemOffsetTop(offsetTop);
                 setDragItemDocumentTop(top);
                 setDragItemClientY(clientY);
-                const adjustY = dragItemStartDocumentTopRef.current - dragStartScrollYRef.current - dragStartClientYRef.current;
-                const overItemId = getDragItemIdUnderTarget(e, clientY, adjustY, cardPositionsRef.current);
-                if (overItemId) {
-                    setDragOverItemId(overItemId);
+                if (dragMilestoneIdRef.current) {
+                    const rawSlot = getMarkerDropSlotUnderDocumentY(top, cardPositionsRef.current as CardPosition[]);
+                    const range = dragMilestoneRangeRef.current;
+                    if (range && rawSlot >= range.minSlotIndex && rawSlot <= range.maxSlotIndex) {
+                        setDragOverMarkerSlot(rawSlot);
+                    } else {
+                        setDragOverMarkerSlot(null);
+                    }
+                } else {
+                    const adjustY = dragItemStartDocumentTopRef.current - dragStartScrollYRef.current - dragStartClientYRef.current;
+                    const overItemId = getDragItemIdUnderTarget(e, clientY, adjustY, cardPositionsRef.current);
+                    if (overItemId) {
+                        setDragOverItemId(overItemId);
+                    }
                 }
             }
             return false;
@@ -329,20 +405,33 @@ export const InnerProductPlanningPanel: React.FC<ProductPlanningPanelProps> = (p
         logger.info(`onMouseUp`, [loggingTags.DRAG_BACKLOGITEM]);
 
         if (isDraggingRef.current) {
+            if (dragMilestoneIdRef.current) {
+                const range = dragMilestoneRangeRef.current;
+                const targetSlot = dragOverMarkerSlotRef.current;
+                if (range && targetSlot !== null && targetSlot !== range.fromSlotIndex) {
+                    const updates = computeMilestoneMarkerDropUpdates(
+                        allItemsRef.current,
+                        dragMilestoneIdRef.current,
+                        dragMilestoneNameRef.current || "",
+                        range.fromSlotIndex,
+                        targetSlot
+                    );
+                    if (updates.length > 0 && onMoveMilestoneMarkerRef.current) {
+                        onMoveMilestoneMarkerRef.current(dragMilestoneIdRef.current, updates);
+                    }
+                }
+                resetDragState();
+                return false;
+            }
             if (props.onReorderBacklogItems) {
                 if (!isOverSameCard(dragOverItemIdRef.current, dragItemIdRef.current)) {
                     props.onReorderBacklogItems(dragItemIdRef.current, getTrueItemId(dragOverItemIdRef.current));
                 }
             }
-            setIsDragging(false);
-            setDragStartClientY(null);
-            setDragItemId(null);
-            setDragOverItemId(null);
+            resetDragState();
             return false;
         } else if (dragStartClientYRef.current) {
-            setDragStartClientY(null);
-            setDragItemId(null);
-            setDragOverItemId(null);
+            resetDragState();
             return false;
         }
         return true;
@@ -355,8 +444,15 @@ export const InnerProductPlanningPanel: React.FC<ProductPlanningPanelProps> = (p
         let touchStartListener;
         let touchMoveListener;
         let touchEndListener;
+        let keyDownListener;
         if (listenerHost) {
             logger.info("listenerHost set", [loggingTags.DRAG_BACKLOGITEM]);
+            keyDownListener = (e: KeyboardEvent) => {
+                if (e.key === "Escape" && (isDraggingRef.current || dragStartClientYRef.current)) {
+                    resetDragState();
+                }
+            };
+            listenerHost.addEventListener("keydown", keyDownListener);
             touchStartListener = listenerHost.addEventListener(
                 "touchstart",
                 (e: any) => {
@@ -395,6 +491,9 @@ export const InnerProductPlanningPanel: React.FC<ProductPlanningPanelProps> = (p
             removeEventListener("touchstart", touchStartListener);
             removeEventListener("touchmove", touchMoveListener);
             removeEventListener("touchend", touchEndListener);
+            if (keyDownListener) {
+                removeEventListener("keydown", keyDownListener);
+            }
         };
         return cleanup;
     }, []);
@@ -428,6 +527,8 @@ export const InnerProductPlanningPanel: React.FC<ProductPlanningPanelProps> = (p
         setCardPositionsAndWidth(ref.current);
     }, [props.allItems, props.editMode, props.renderMobile]);
     const dispatch = useDispatch();
+    const derivedMarkers = computeMilestoneMarkers(props.allItems, props.milestones);
+    const markerAfterItemId = new Map(derivedMarkers.map((m) => [m.afterItemId, m]));
     let inLoadedSection = false;
     let inAddedSection = false;
     let afterPushedItem = false;
@@ -435,6 +536,19 @@ export const InnerProductPlanningPanel: React.FC<ProductPlanningPanelProps> = (p
     let suppressTopPadding = true;
     let lastItemWasUnsaved = false;
     let lastItemId: string = null;
+    let visibleItemIndex = 0;
+    if (isDraggingRef.current && dragMilestoneIdRef.current) {
+        renderElts.push(
+            <MilestoneMarker
+                key={`milestone-marker-overlay-${dragMilestoneIdRef.current}`}
+                milestoneId={dragMilestoneIdRef.current}
+                milestoneName={dragMilestoneNameRef.current || ""}
+                isDraggable={props.editMode === EditMode.Edit}
+                offsetTop={dragItemOffsetTopRef.current}
+                width={itemCardWidthRef.current}
+            />
+        );
+    }
     props.allItems.forEach((item) => {
         const isDragItem = isDraggingRef.current && dragItemIdRef.current === item.id;
         const isDragOverItem = isDraggingRef.current && dragOverItemIdRef.current === item.id;
@@ -508,7 +622,6 @@ export const InnerProductPlanningPanel: React.FC<ProductPlanningPanelProps> = (p
                         titleText={null}
                         totalParts={item.totalParts}
                         unallocatedParts={item.unallocatedParts}
-                        milestonePillText={item.milestoneText}
                         onDetailClick={() => {
                             dispatch(backlogItemDetailClick(item.id, props.strictMode));
                         }}
@@ -543,6 +656,37 @@ export const InnerProductPlanningPanel: React.FC<ProductPlanningPanelProps> = (p
                     selectedMilestoneId={item.milestoneId}
                 />
             );
+            const markerAfterThisItem = markerAfterItemId.get(item.id);
+            if (markerAfterThisItem) {
+                const isDraggingThisMarker =
+                    isDraggingRef.current && dragMilestoneIdRef.current === markerAfterThisItem.milestoneId;
+                renderElts.push(
+                    <MilestoneMarker
+                        key={`milestone-marker-${markerAfterThisItem.milestoneId}`}
+                        milestoneId={markerAfterThisItem.milestoneId}
+                        milestoneName={markerAfterThisItem.milestoneName}
+                        isDraggable={props.editMode === EditMode.Edit}
+                        hidden={isDraggingThisMarker}
+                    />
+                );
+            }
+            if (
+                isDraggingRef.current &&
+                dragMilestoneIdRef.current &&
+                dragOverMarkerSlotRef.current === visibleItemIndex &&
+                dragOverMarkerSlotRef.current !== dragMilestoneRangeRef.current?.fromSlotIndex
+            ) {
+                renderElts.push(
+                    <MilestoneMarker
+                        key={`milestone-marker-placeholder-${dragMilestoneIdRef.current}`}
+                        milestoneId={dragMilestoneIdRef.current}
+                        milestoneName={dragMilestoneNameRef.current || ""}
+                        isDraggable={false}
+                        isPlaceholder
+                    />
+                );
+            }
+            visibleItemIndex++;
         }
         afterPushedItem = item.source === Source.Pushed;
         lastItemWasUnsaved = item.source === Source.Added && !item.saved;

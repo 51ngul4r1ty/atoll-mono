@@ -262,6 +262,52 @@ export const apiPutBacklogItemMilestones = (
     return result;
 };
 
+export interface ApiPutBacklogItemsMilestonesBulkItem {
+    backlogItemId: string;
+    milestoneIds: string[];
+}
+
+export interface ApiPutBacklogItemsMilestonesBulkPayload {
+    updates: ApiPutBacklogItemsMilestonesBulkItem[];
+}
+
+export interface ApiPutBacklogItemsMilestonesBulkRollbackItem {
+    backlogItemId: string;
+    previousMilestoneId: string | null;
+    previousMilestoneName: string | null;
+    nextMilestoneId: string | null;
+    nextMilestoneName: string | null;
+}
+
+export interface ApiPutBacklogItemsMilestonesBulkMetaPassthrough {
+    milestoneId: string;
+    updates: ApiPutBacklogItemsMilestonesBulkRollbackItem[];
+}
+
+export interface ApiPutBacklogItemsMilestonesBulkFailureAction {
+    type: typeof ActionTypes.API_PUT_BACKLOG_ITEMS_MILESTONES_BULK_FAILURE;
+    meta?: {
+        passthrough?: ApiPutBacklogItemsMilestonesBulkMetaPassthrough;
+    };
+}
+
+export const apiPutBacklogItemsMilestonesBulk = (
+    updates: ApiPutBacklogItemsMilestonesBulkItem[],
+    passthrough: ApiPutBacklogItemsMilestonesBulkMetaPassthrough
+): ApiAction<ApiPutBacklogItemsMilestonesBulkPayload, {}, ApiPutBacklogItemsMilestonesBulkMetaPassthrough> => ({
+    type: API,
+    payload: {
+        endpoint: `${getApiBaseUrl()}api/v1/backlog-items/milestones/bulk`,
+        method: "PUT",
+        data: { updates },
+        headers: { "Content-Type": APPLICATION_JSON, Accept: APPLICATION_JSON },
+        types: buildActionTypes(ApiActionNames.PUT_BACKLOG_ITEMS_MILESTONES_BULK)
+    },
+    meta: {
+        passthrough
+    }
+});
+
 export interface ApiDeleteBacklogItemSuccessResponse {
     status: number;
     data: {

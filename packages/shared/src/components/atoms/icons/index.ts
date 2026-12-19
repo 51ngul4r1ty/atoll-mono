@@ -15,6 +15,7 @@ export * from "./HamburgerIcon";
 export * from "./IssueIcon";
 export * from "./MenuCaretDownIcon";
 export * from "./MenuCaretUpIcon";
+export * from "./MilestonePinIcon";
 export * from "./ProjectIcon";
 export * from "./RefreshIcon";
 export * from "./SpinnerShapePentagon";

@@ -6,6 +6,7 @@ import type {
     BacklogItemInstanceEditableFields,
     BacklogItemMilestonePayload
 } from "../components/organisms/forms/backlogItemFormTypes";
+import type { BacklogItemMilestoneUpdate } from "../components/organisms/panels/productPlanning/productPlanningPanelTypes";
 import type { BacklogItemType } from "../types/backlogItemTypes";
 import type { BacklogItemWithSource } from "../reducers/backlogItems/backlogItemsReducerTypes";
 import type { WebsocketPushNotificationData } from "../types/pushTypes";
@@ -116,6 +117,27 @@ export const updateBacklogItemMilestone = (
         backlogInstanceId,
         milestoneId,
         milestoneName
+    }
+});
+
+export interface MoveMilestoneMarkerPayload {
+    milestoneId: string;
+    updates: BacklogItemMilestoneUpdate[];
+}
+
+export interface MoveMilestoneMarkerAction {
+    type: typeof ActionTypes.MOVE_MILESTONE_MARKER;
+    payload: MoveMilestoneMarkerPayload;
+}
+
+export const moveMilestoneMarker = (
+    milestoneId: string,
+    updates: BacklogItemMilestoneUpdate[]
+): MoveMilestoneMarkerAction => ({
+    type: ActionTypes.MOVE_MILESTONE_MARKER,
+    payload: {
+        milestoneId,
+        updates
     }
 });
 

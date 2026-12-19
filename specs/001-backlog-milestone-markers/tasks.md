@@ -19,7 +19,7 @@
 
 **Purpose**: Verify baseline workspace health before making changes
 
-- [ ] T001 Verify existing typecheck and unit tests pass in `packages/shared` and `packages/web-app` via `npm run test-pkg:shared` and `npm run test-pkg:web-app`
+- [X] T001 Verify existing typecheck and unit tests pass in `packages/shared` and `packages/web-app` via `npm run test-pkg:shared` and `npm run test-pkg:web-app`
 
 ---
 
@@ -29,14 +29,14 @@
 
 **⚠️ CRITICAL**: Complete before starting drag-to-persist user stories (US2–US4); US1 has zero Phase 2 dependencies and may proceed independently in parallel
 
-- [ ] T002 Implement `backlogItemMilestonesBulkPutHandler` (validating `updates`, checking all `backlogItemId`s exist, and applying all `BacklogItemMilestoneDataModel` creates/destroys inside a single `SERIALIZABLE` Sequelize transaction with full rollback on error) in `packages/web-app/src/server/api/handlers/milestones.ts`
-- [ ] T003 Register `PUT /${BACKLOG_ITEMS}/${MILESTONES}/bulk` route with `auth` middleware pointing to `backlogItemMilestonesBulkPutHandler` (placed before parameterized `:itemId` / `:backlogItemId` routes for clarity and safety) in `packages/web-app/src/server/api/routes.ts`
-- [ ] T004 [P] Add unit tests for `backlogItemMilestonesBulkPutHandler` (200 atomic update, 400 validation failure, 404 missing item rollback, 500 transaction rollback) in `packages/web-app/src/server/api/handlers/__tests__/milestones.test.ts`
-- [ ] T005 [P] Add `PUT_BACKLOG_ITEMS_MILESTONES_BULK` API action name in `packages/shared/src/actions/apiActionNames.ts` and corresponding `MOVE_MILESTONE_MARKER` + `API_PUT_BACKLOG_ITEMS_MILESTONES_BULK_{REQUEST,SUCCESS,FAILURE}` constants in `packages/shared/src/actions/actionTypes.ts`
-- [ ] T006 [P] Add `BacklogItemMilestoneUpdate` and `OnMoveMilestoneMarker` types in `packages/shared/src/components/organisms/panels/productPlanning/productPlanningPanelTypes.ts`
-- [ ] T007 Add `apiPutBacklogItemsMilestonesBulk` action creator (targeting `PUT api/v1/backlog-items/milestones/bulk` with rollback `passthroughData`) in `packages/shared/src/actions/apiBacklogItems.ts` and `moveMilestoneMarker` action creator in `packages/shared/src/actions/backlogItemActions.ts`
-- [ ] T008 Add batch milestone update and rollback helper functions in `packages/shared/src/reducers/backlogItems/helpers/backlogItemsReducerHelper.ts` and handle `MOVE_MILESTONE_MARKER` (optimistic update across `allItems`, `items`, `addedItems`) and `API_PUT_BACKLOG_ITEMS_MILESTONES_BULK_FAILURE` (rollback from `previousMilestoneId`/`previousMilestoneName`) in `packages/shared/src/reducers/backlogItems/backlogItemsReducer.ts`
-- [ ] T009 Create `handleMoveMilestoneMarker` and failure error-notification handler in `packages/shared/src/actionFlows/moveMilestoneMarkerActionFlow.ts` and wire them in `packages/shared/src/middleware/apiOrchestrationMiddleware.ts`
+- [X] T002 Implement `backlogItemMilestonesBulkPutHandler` (validating `updates`, checking all `backlogItemId`s exist, and applying all `BacklogItemMilestoneDataModel` creates/destroys inside a single `SERIALIZABLE` Sequelize transaction with full rollback on error) in `packages/web-app/src/server/api/handlers/milestones.ts`
+- [X] T003 Register `PUT /${BACKLOG_ITEMS}/${MILESTONES}/bulk` route with `auth` middleware pointing to `backlogItemMilestonesBulkPutHandler` (placed before parameterized `:itemId` / `:backlogItemId` routes for clarity and safety) in `packages/web-app/src/server/api/routes.ts`
+- [X] T004 [P] Add unit tests for `backlogItemMilestonesBulkPutHandler` (200 atomic update, 400 validation failure, 404 missing item rollback, 500 transaction rollback) in `packages/web-app/src/server/api/handlers/__tests__/milestones.test.ts`
+- [X] T005 [P] Add `PUT_BACKLOG_ITEMS_MILESTONES_BULK` API action name in `packages/shared/src/actions/apiActionNames.ts` and corresponding `MOVE_MILESTONE_MARKER` + `API_PUT_BACKLOG_ITEMS_MILESTONES_BULK_{REQUEST,SUCCESS,FAILURE}` constants in `packages/shared/src/actions/actionTypes.ts`
+- [X] T006 [P] Add `BacklogItemMilestoneUpdate` and `OnMoveMilestoneMarker` types in `packages/shared/src/components/organisms/panels/productPlanning/productPlanningPanelTypes.ts`
+- [X] T007 Add `apiPutBacklogItemsMilestonesBulk` action creator (targeting `PUT api/v1/backlog-items/milestones/bulk` with rollback `passthroughData`) in `packages/shared/src/actions/apiBacklogItems.ts` and `moveMilestoneMarker` action creator in `packages/shared/src/actions/backlogItemActions.ts`
+- [X] T008 Add batch milestone update and rollback helper functions in `packages/shared/src/reducers/backlogItems/helpers/backlogItemsReducerHelper.ts` and handle `MOVE_MILESTONE_MARKER` (optimistic update across `allItems`, `items`, `addedItems`) and `API_PUT_BACKLOG_ITEMS_MILESTONES_BULK_FAILURE` (rollback from `previousMilestoneId`/`previousMilestoneName`) in `packages/shared/src/reducers/backlogItems/backlogItemsReducer.ts`
+- [X] T009 Create `handleMoveMilestoneMarker` and failure error-notification handler in `packages/shared/src/actionFlows/moveMilestoneMarkerActionFlow.ts` and wire them in `packages/shared/src/middleware/apiOrchestrationMiddleware.ts`
 
 **Checkpoint**: Atomic bulk persistence endpoint and Redux optimistic-update/rollback pipeline are ready
 
@@ -48,14 +48,14 @@
 
 **Independent Test**: Render `ProductPlanningPanel` with backlog items assigned to one or more milestones (including non-contiguous items, last-item milestone, and expanded edit form) and verify zero inline milestone pills appear on rows, the edit form dropdown still shows the milestone, and one styled `MilestoneMarker` appears after the last item for each milestone.
 
-- [ ] T010 [P] [US1] Create `MilestonePinIcon` SVG atom matching the target mockup's outline map-pin icon in `packages/shared/src/components/atoms/icons/MilestonePinIcon.tsx` and export it from `packages/shared/src/components/atoms/icons/index.ts`
-- [ ] T011 [P] [US1] Create `MilestoneMarker` molecule component (`data-class="milestone-marker"`, `data-milestone-id`, left/right `DragIcon` buttons with `data-class="drag-button"` when `isDraggable`, centered `MilestonePinIcon` + `MILESTONE: <UPPERCASE NAME>` + `MilestonePinIcon`, floating drag overlay & placeholder support) in `packages/shared/src/components/molecules/dividers/MilestoneMarker.tsx` and tapered dark-theme styles in `packages/shared/src/components/molecules/dividers/MilestoneMarker.module.css`
-- [ ] T012 [P] [US1] Create `computeMilestoneMarkers` pure utility (mapping each distinct assigned `milestoneId` to the last rendered product backlog item index/ID and resolved name) in `packages/shared/src/components/organisms/panels/productPlanning/milestoneMarkerUtils.ts`
-- [ ] T013 [P] [US1] Remove inline `<Pill className={css.milestonePill}>` rendering and `milestonePillText` usage from `packages/shared/src/components/molecules/cards/BacklogItemCard.tsx`, remove unused `.milestonePill` rule from `packages/shared/src/components/molecules/cards/BacklogItemCard.module.css`, and clean up any remaining `milestonePillText` references across `packages/shared` (including tests and Storybook stories)
-- [ ] T014 [P] [US1] Remove `milestonePillText` prop forwarding from `packages/shared/src/components/organisms/combo/BacklogItemPlanningItem.tsx` while keeping `milestones`, `selectedMilestoneId`, and `onMilestoneChanged` intact for `BacklogItemDetailForm`
-- [ ] T015 [US1] Update `packages/shared/src/components/organisms/panels/productPlanning/ProductPlanningPanel.tsx` to remove `milestonePillText` props on drag/spacer cards and render a derived `<MilestoneMarker>` immediately after each milestone's last backlog item (using `computeMilestoneMarkers`)
-- [ ] T016 [P] [US1] Add component unit tests for `MilestoneMarker` (uppercase label, pin icons, draggable vs view-only handles, overlay positioning) in `packages/shared/src/components/molecules/dividers/__tests__/MilestoneMarker.test.tsx`
-- [ ] T017 [P] [US1] Add unit tests for `computeMilestoneMarkers` (single milestone, multiple milestones, non-contiguous items, last item in backlog, no milestones) in `packages/shared/src/components/organisms/panels/productPlanning/__tests__/milestoneMarkerUtils.test.ts`
+- [X] T010 [P] [US1] Create `MilestonePinIcon` SVG atom matching the target mockup's outline map-pin icon in `packages/shared/src/components/atoms/icons/MilestonePinIcon.tsx` and export it from `packages/shared/src/components/atoms/icons/index.ts`
+- [X] T011 [P] [US1] Create `MilestoneMarker` molecule component (`data-class="milestone-marker"`, `data-milestone-id`, left/right `DragIcon` buttons with `data-class="drag-button"` when `isDraggable`, centered `MilestonePinIcon` + `MILESTONE: <UPPERCASE NAME>` + `MilestonePinIcon`, floating drag overlay & placeholder support) in `packages/shared/src/components/molecules/dividers/MilestoneMarker.tsx` and tapered dark-theme styles in `packages/shared/src/components/molecules/dividers/MilestoneMarker.module.css`
+- [X] T012 [P] [US1] Create `computeMilestoneMarkers` pure utility (mapping each distinct assigned `milestoneId` to the last rendered product backlog item index/ID and resolved name) in `packages/shared/src/components/organisms/panels/productPlanning/milestoneMarkerUtils.ts`
+- [X] T013 [P] [US1] Remove inline `<Pill className={css.milestonePill}>` rendering and `milestonePillText` usage from `packages/shared/src/components/molecules/cards/BacklogItemCard.tsx`, remove unused `.milestonePill` rule from `packages/shared/src/components/molecules/cards/BacklogItemCard.module.css`, and clean up any remaining `milestonePillText` references across `packages/shared` (including tests and Storybook stories)
+- [X] T014 [P] [US1] Remove `milestonePillText` prop forwarding from `packages/shared/src/components/organisms/combo/BacklogItemPlanningItem.tsx` while keeping `milestones`, `selectedMilestoneId`, and `onMilestoneChanged` intact for `BacklogItemDetailForm`
+- [X] T015 [US1] Update `packages/shared/src/components/organisms/panels/productPlanning/ProductPlanningPanel.tsx` to remove `milestonePillText` props on drag/spacer cards and render a derived `<MilestoneMarker>` immediately after each milestone's last backlog item (using `computeMilestoneMarkers`)
+- [X] T016 [P] [US1] Add component unit tests for `MilestoneMarker` (uppercase label, pin icons, draggable vs view-only handles, overlay positioning) in `packages/shared/src/components/molecules/dividers/__tests__/MilestoneMarker.test.tsx`
+- [X] T017 [P] [US1] Add unit tests for `computeMilestoneMarkers` (single milestone, multiple milestones, non-contiguous items, last item in backlog, no milestones) in `packages/shared/src/components/organisms/panels/productPlanning/__tests__/milestoneMarkerUtils.test.ts`
 
 **Checkpoint**: User Story 1 (MVP) is complete and independently verifiable — inline pills are gone and delineating markers render in exact positions
 
@@ -67,11 +67,11 @@
 
 **Independent Test**: Drag a milestone marker downward past 2+ unassigned items and verify only those items receive the milestone and persist via `onMoveMilestoneMarker`; attempt to drag downward past an item belonging to a different milestone and verify the drop is prevented.
 
-- [ ] T018 [US2] Implement `computeValidMarkerDropRange` (enforcing boundary rules: never crossing another milestone's items downward or upward, and never above item index `0`) and downward-drag delta computation in `computeMilestoneMarkerDropUpdates` in `packages/shared/src/components/organisms/panels/productPlanning/milestoneMarkerUtils.ts`
-- [ ] T019 [US2] Extend DOM drag-target helpers (`getDragTargetType`, `getDragMilestoneId`, `getDragTargetWidth`, `getDragTargetDocumentTop`, `getDragTargetOffsetTop`, and slot-index hit testing) to support `data-class="milestone-marker"` alongside `data-class="backlogitem"` in `packages/shared/src/components/organisms/panels/productPlanning/productPlanningPanelUtils.ts`
-- [ ] T020 [US2] Extend `packages/shared/src/components/organisms/panels/productPlanning/ProductPlanningPanel.tsx` to track milestone-marker drag state, render the floating `<MilestoneMarker>` overlay and drop-slot placeholder, clamp/validate downward drop targets against `computeValidMarkerDropRange`, and invoke `props.onMoveMilestoneMarker(milestoneId, updates)` on valid downward drop
-- [ ] T021 [US2] Thread `onMoveMilestoneMarker` prop through `packages/shared/src/views/PlanView.tsx` and connect it to `dispatch(moveMilestoneMarker(milestoneId, updates))` in `packages/shared/src/views/PlanViewContainer.ts`
-- [ ] T022 [P] [US2] Add unit tests for `computeValidMarkerDropRange` and downward-drag `computeMilestoneMarkerDropUpdates` (contiguous range, gap above marker untouched, drop to bottom of backlog, downward cross-milestone boundary rejection) in `packages/shared/src/components/organisms/panels/productPlanning/__tests__/milestoneMarkerUtils.test.ts`
+- [X] T018 [US2] Implement `computeValidMarkerDropRange` (enforcing boundary rules: never crossing another milestone's items downward or upward, and never above item index `0`) and downward-drag delta computation in `computeMilestoneMarkerDropUpdates` in `packages/shared/src/components/organisms/panels/productPlanning/milestoneMarkerUtils.ts`
+- [X] T019 [US2] Extend DOM drag-target helpers (`getDragTargetType`, `getDragMilestoneId`, `getDragTargetWidth`, `getDragTargetDocumentTop`, `getDragTargetOffsetTop`, and slot-index hit testing) to support `data-class="milestone-marker"` alongside `data-class="backlogitem"` in `packages/shared/src/components/organisms/panels/productPlanning/productPlanningPanelUtils.ts`
+- [X] T020 [US2] Extend `packages/shared/src/components/organisms/panels/productPlanning/ProductPlanningPanel.tsx` to track milestone-marker drag state, render the floating `<MilestoneMarker>` overlay and drop-slot placeholder, clamp/validate downward drop targets against `computeValidMarkerDropRange`, and invoke `props.onMoveMilestoneMarker(milestoneId, updates)` on valid downward drop
+- [X] T021 [US2] Thread `onMoveMilestoneMarker` prop through `packages/shared/src/views/PlanView.tsx` and connect it to `dispatch(moveMilestoneMarker(milestoneId, updates))` in `packages/shared/src/views/PlanViewContainer.ts`
+- [X] T022 [P] [US2] Add unit tests for `computeValidMarkerDropRange` and downward-drag `computeMilestoneMarkerDropUpdates` (contiguous range, gap above marker untouched, drop to bottom of backlog, downward cross-milestone boundary rejection) in `packages/shared/src/components/organisms/panels/productPlanning/__tests__/milestoneMarkerUtils.test.ts`
 
 **Checkpoint**: User Story 2 is complete — downward milestone marker dragging expands scope and persists atomically
 
@@ -83,9 +83,9 @@
 
 **Independent Test**: Drag a milestone marker upward past matching items and verify only matching items in the drag range are cleared; attempt to drop above item 1 or past another milestone's item and verify prevention; drag above the first item carrying that milestone (below item 1) and verify items below are cleared while the item immediately above the marker is assigned that milestone.
 
-- [ ] T023 [US3] Implement upward-drag delta computation (clearing matching milestones in `(toSlotIndex + 1)..fromSlotIndex`, preserving unassigned gaps, and anchoring `items[toSlotIndex]` with `milestoneId` when no items in `0..toSlotIndex` carry `milestoneId`) in `computeMilestoneMarkerDropUpdates` in `packages/shared/src/components/organisms/panels/productPlanning/milestoneMarkerUtils.ts`
-- [ ] T024 [US3] Ensure `packages/shared/src/components/organisms/panels/productPlanning/ProductPlanningPanel.tsx` enforces upward drop boundaries (preventing drops above the top item and past items of another milestone) and dispatches upward-drag updates via `props.onMoveMilestoneMarker`
-- [ ] T025 [P] [US3] Add unit tests for upward-drag `computeMilestoneMarkerDropUpdates` (standard upward cut, gap settlement, top-of-backlog prevention, upward cross-milestone prevention, upward-past-first-item anchoring) in `packages/shared/src/components/organisms/panels/productPlanning/__tests__/milestoneMarkerUtils.test.ts`
+- [X] T023 [US3] Implement upward-drag delta computation (clearing matching milestones in `(toSlotIndex + 1)..fromSlotIndex`, preserving unassigned gaps, and anchoring `items[toSlotIndex]` with `milestoneId` when no items in `0..toSlotIndex` carry `milestoneId`) in `computeMilestoneMarkerDropUpdates` in `packages/shared/src/components/organisms/panels/productPlanning/milestoneMarkerUtils.ts`
+- [X] T024 [US3] Ensure `packages/shared/src/components/organisms/panels/productPlanning/ProductPlanningPanel.tsx` enforces upward drop boundaries (preventing drops above the top item and past items of another milestone) and dispatches upward-drag updates via `props.onMoveMilestoneMarker`
+- [X] T025 [P] [US3] Add unit tests for upward-drag `computeMilestoneMarkerDropUpdates` (standard upward cut, gap settlement, top-of-backlog prevention, upward cross-milestone prevention, upward-past-first-item anchoring) in `packages/shared/src/components/organisms/panels/productPlanning/__tests__/milestoneMarkerUtils.test.ts`
 
 **Checkpoint**: User Story 3 is complete — bidirectional milestone marker dragging with all boundary and anchoring rules works end-to-end
 
@@ -97,8 +97,8 @@
 
 **Independent Test**: Start dragging a milestone marker and either press `Escape`, release outside valid bounds, or release on the starting slot, and verify the marker snaps back and `onMoveMilestoneMarker` is not called.
 
-- [ ] T026 [US4] Add `Escape` keydown cancellation listener during active drag and no-op / out-of-bounds drop guard in `packages/shared/src/components/organisms/panels/productPlanning/ProductPlanningPanel.tsx`
-- [ ] T027 [P] [US4] Add unit tests for no-op drops (`fromSlotIndex === toSlotIndex`) and out-of-range drops returning zero updates in `packages/shared/src/components/organisms/panels/productPlanning/__tests__/milestoneMarkerUtils.test.ts`
+- [X] T026 [US4] Add `Escape` keydown cancellation listener during active drag and no-op / out-of-bounds drop guard in `packages/shared/src/components/organisms/panels/productPlanning/ProductPlanningPanel.tsx`
+- [X] T027 [P] [US4] Add unit tests for no-op drops (`fromSlotIndex === toSlotIndex`) and out-of-range drops returning zero updates in `packages/shared/src/components/organisms/panels/productPlanning/__tests__/milestoneMarkerUtils.test.ts`
 
 **Checkpoint**: User Story 4 is complete — accidental and cancelled drags never mutate data
 
@@ -108,9 +108,9 @@
 
 **Purpose**: Panel integration tests, snapshot updates, full workspace build, and end-to-end verification
 
-- [ ] T028 Update existing snapshots and add integration tests in `packages/shared/src/components/organisms/panels/__tests__/ProductPlanningPanel.test.tsx` covering marker rendering, downward/upward marker drags, Escape cancellation, FR-013 individual item reordering across a marker (item milestone unchanged), and expanded edit form synchronization
-- [ ] T029 [P] Create unit tests for optimistic `MOVE_MILESTONE_MARKER` reducer update and `API_PUT_BACKLOG_ITEMS_MILESTONES_BULK_FAILURE` rollback in `packages/shared/src/reducers/backlogItems/__tests__/backlogItemsReducer.test.ts`
-- [ ] T030 Build `@atoll/shared` (`npm run build-pkg:shared`) and run full typechecks and unit test suites (`npm run test-pkg:shared` and `npm run test-pkg:web-app`)
+- [X] T028 Update existing snapshots and add integration tests in `packages/shared/src/components/organisms/panels/__tests__/ProductPlanningPanel.test.tsx` covering marker rendering, downward/upward marker drags, Escape cancellation, FR-013 individual item reordering across a marker (item milestone unchanged), and expanded edit form synchronization
+- [X] T029 [P] Create unit tests for optimistic `MOVE_MILESTONE_MARKER` reducer update and `API_PUT_BACKLOG_ITEMS_MILESTONES_BULK_FAILURE` rollback in `packages/shared/src/reducers/backlogItems/__tests__/backlogItemsReducer.test.ts`
+- [X] T030 Build `@atoll/shared` (`npm run build-pkg:shared`) and run full typechecks and unit test suites (`npm run test-pkg:shared` and `npm run test-pkg:web-app`)
 - [ ] T031 Run manual end-to-end verification checklist from `specs/001-backlog-milestone-markers/quickstart.md`
 
 ---

@@ -41,6 +41,7 @@ export const DELETE_BACKLOG_ITEM = "delete-backlog-item";
 export const PATCH_BACKLOG_ITEM = "patch-backlog-item";
 
 export const PUT_BACKLOG_ITEM_MILESTONES = "update-backlog-item-milestones";
+export const PUT_BACKLOG_ITEMS_MILESTONES_BULK = "bulk-update-backlog-items-milestones";
 
 export const GET_BFF_VIEWS_PLAN = "get-bff-views-plan";
 

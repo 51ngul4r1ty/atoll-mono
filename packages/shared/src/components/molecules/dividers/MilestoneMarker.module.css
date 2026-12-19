@@ -1,0 +1,87 @@
+.milestoneMarkerOuter {
+    width: 100%;
+    margin: 0.35rem 0;
+    user-select: none;
+    box-sizing: border-box;
+}
+
+.milestoneMarkerOuter.dragging {
+    position: absolute;
+    z-index: 100;
+    opacity: 0.92;
+    pointer-events: none;
+}
+
+.milestoneMarkerOuter.hidden {
+    display: none;
+}
+
+.milestoneMarker {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 2rem;
+    padding: 0.25rem 1.25rem;
+    box-sizing: border-box;
+    background-color: var(--milestone-marker-bg-color, #666666);
+    color: var(--milestone-marker-text-color, #f0f0f0);
+    clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%);
+}
+
+.milestoneMarker.placeholder {
+    background-color: var(--milestone-marker-placeholder-bg-color, #444444);
+    opacity: 0.55;
+}
+
+.dragHandle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    cursor: grab;
+    flex-shrink: 0;
+}
+
+.dragHandle:active {
+    cursor: grabbing;
+}
+
+.dragHandle svg {
+    width: 1.1rem;
+    height: 1.1rem;
+}
+
+.dragHandleSpacer {
+    width: 1.5rem;
+    height: 1.5rem;
+    flex-shrink: 0;
+}
+
+.labelContainer {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+}
+
+.labelText {
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pinIcon {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    color: var(--milestone-marker-text-color, #f0f0f0);
+}

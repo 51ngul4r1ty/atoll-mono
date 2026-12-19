@@ -17,7 +17,8 @@ import type {
     ApiJoinUnallocatedBacklogItemPartsSuccessAction,
     ApiPostBacklogItemRequestAction,
     ApiPutBacklogItemRequestAction,
-    ApiPutBacklogItemSuccessAction
+    ApiPutBacklogItemSuccessAction,
+    ApiPutBacklogItemsMilestonesBulkFailureAction
 } from "../../actions/apiBacklogItems";
 import type {
     AddNewBacklogItemFormAction,
@@ -25,6 +26,7 @@ import type {
     CancelEditBacklogItemAction,
     CancelUnsavedBacklogItemAction,
     EditBacklogItemAction,
+    MoveMilestoneMarkerAction,
     ReceivePushedBacklogItemAction,
     RemoveProductBacklogItemAction,
     SelectProductBacklogItemAction,
@@ -81,6 +83,7 @@ import {
     turnOffEditModeForBacklogItemPart,
     updateBacklogItemFields,
     updateBacklogItemFieldsInItemsAndAddedItems,
+    applyBatchBacklogItemMilestones,
     updateBacklogItemMilestoneInItemsAndAddedItems,
     updateCurrentItemPartById,
     updateCurrentItemTaskById,
@@ -653,6 +656,33 @@ export const backlogItemsReducer = (
             }
             case ActionTypes.REORDER_BACKLOG_ITEM: {
                 handleReorderBacklogItem(action, draft);
+                return;
+            }
+            case ActionTypes.MOVE_MILESTONE_MARKER: {
+                const actionTyped = action as MoveMilestoneMarkerAction;
+                applyBatchBacklogItemMilestones(
+                    draft,
+                    actionTyped.payload.updates.map((u) => ({
+                        backlogItemId: u.backlogItemId,
+                        milestoneId: u.nextMilestoneId,
+                        milestoneName: u.nextMilestoneName
+                    }))
+                );
+                return;
+            }
+            case ActionTypes.API_PUT_BACKLOG_ITEMS_MILESTONES_BULK_FAILURE: {
+                const actionTyped = action as ApiPutBacklogItemsMilestonesBulkFailureAction;
+                const rollbackUpdates = actionTyped.meta?.passthrough?.updates;
+                if (rollbackUpdates && rollbackUpdates.length > 0) {
+                    applyBatchBacklogItemMilestones(
+                        draft,
+                        rollbackUpdates.map((u) => ({
+                            backlogItemId: u.backlogItemId,
+                            milestoneId: u.previousMilestoneId,
+                            milestoneName: u.previousMilestoneName
+                        }))
+                    );
+                }
                 return;
             }
             case ActionTypes.API_DELETE_BACKLOG_ITEM_REQUEST: {

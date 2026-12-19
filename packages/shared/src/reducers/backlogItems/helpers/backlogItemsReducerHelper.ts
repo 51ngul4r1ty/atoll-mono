@@ -170,6 +170,34 @@ export const updateBacklogItemMilestoneInItemsAndAddedItems = (
     }
 };
 
+export interface BatchBacklogItemMilestoneAssignment {
+    backlogItemId: string;
+    milestoneId: string | null;
+    milestoneName: string | null;
+}
+
+export const applyBatchBacklogItemMilestones = (
+    draft: Draft<BacklogItemsState>,
+    assignments: BatchBacklogItemMilestoneAssignment[]
+): void => {
+    const assignmentById = new Map<string, BatchBacklogItemMilestoneAssignment>();
+    assignments.forEach((assignment) => {
+        assignmentById.set(assignment.backlogItemId, assignment);
+    });
+    const applyToCollection = (collection: Array<{ id?: string; milestoneId?: string | null; milestoneText?: string | null }>) => {
+        collection.forEach((item) => {
+            if (item.id && assignmentById.has(item.id)) {
+                const assignment = assignmentById.get(item.id);
+                item.milestoneId = assignment.milestoneId;
+                item.milestoneText = assignment.milestoneName;
+            }
+        });
+    };
+    applyToCollection(draft.addedItems);
+    applyToCollection(draft.items);
+    applyToCollection(draft.allItems);
+};
+
 export const getBacklogItemTaskById = (backlogItems: BacklogItemsState, taskId: string): SaveableBacklogItemTask | null => {
     for (const partAndSprint of backlogItems.currentItemPartsAndSprints) {
         const task = (partAndSprint.tasks || []).find((t) => t.id === taskId);

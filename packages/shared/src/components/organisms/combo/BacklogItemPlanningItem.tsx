@@ -157,7 +157,6 @@ const InternalBacklogItemPlanningItem: React.FC<BacklogItemPlanningItemProps> = 
                     storyEstimate={props.storyEstimate}
                     titleText={props.storyPhrase}
                     totalParts={props.totalParts}
-                    milestonePillText={props.milestoneText}
                     unallocatedParts={props.unallocatedParts}
                     onDetailClick={() => {
                         dispatch(backlogItemDetailClick(props.id, props.strictMode));
