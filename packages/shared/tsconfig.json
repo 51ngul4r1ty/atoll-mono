@@ -1,5 +1,6 @@
 {
   "extends": "./tsconfig.base.json",
   "include": ["src/**/*.ts*"],
-  "exclude": ["**/*.test.ts", "**/*.test.tsx", "__common__/**/*.ts*"]
+  "exclude": ["**/*.test.ts", "**/*.test.tsx", "__common__/**/*.ts*"],
+  "references": [{ "path": "./tsconfig.test.json" }]
 }

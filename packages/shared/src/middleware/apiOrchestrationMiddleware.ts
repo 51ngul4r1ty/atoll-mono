@@ -397,6 +397,14 @@ export const apiOrchestrationMiddleware: Middleware<{}, StateTree> = (store: Sto
             store.dispatch(apiSprintBacklogItemSetStatus(sprintId, backlogItemPartId, BacklogItemStatus.InProgress));
             break;
         }
+        case ActionTypes.SPRINT_BACKLOG_ITEM_TESTED_CLICK: {
+            const actionTyped = action as SprintBacklogItemTestedClickAction;
+            const sprintId = actionTyped.payload.sprintId;
+            const backlogItemId = actionTyped.payload.backlogItemId;
+            const backlogItemPartId = sprintBacklogSelectors.lookupPartIdForBacklogItemInSprint(state, sprintId, backlogItemId);
+            store.dispatch(apiSprintBacklogItemSetStatus(sprintId, backlogItemPartId, BacklogItemStatus.Tested));
+            break;
+        }
         case ActionTypes.SPRINT_BACKLOG_ITEM_NOT_STARTED_CLICK: {
             const actionTyped = action as SprintBacklogItemNotStartedClickAction;
             const sprintId = actionTyped.payload.sprintId;
