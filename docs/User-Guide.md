@@ -7,7 +7,7 @@ of Atoll whatever role they're in: end-user to admin.
 End User
 ========
 
-[Backlog Item Statuses](/User-Guide-Backlog-Item-Statuses.md)
+[Backlog Item Statuses](./User-Guide-Backlog-Item-Statuses.md)
 
 Administrators / Ops
 ====================
