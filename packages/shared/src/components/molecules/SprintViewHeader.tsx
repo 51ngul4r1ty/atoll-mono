@@ -15,6 +15,7 @@ export interface SprintViewHeaderProps {
     focusedMemberId?: string | null;
     onSelectSprint: (sprintSlug: string) => void;
     onToggleStandupFocus?: (memberId: string) => void;
+    onOpenPermalinkDialog?: () => void;
 }
 
 const MONTH_NAMES = [
@@ -81,7 +82,8 @@ export const SprintViewHeader: React.FC<SprintViewHeaderProps> = ({
     teamMembers = [],
     focusedMemberId = null,
     onSelectSprint,
-    onToggleStandupFocus
+    onToggleStandupFocus,
+    onOpenPermalinkDialog
 }) => {
     const selectedSummary = sprints.find((item) => item.id === sprint.id);
     const currentSlug = selectedSummary?.slug || sprint.id;
@@ -101,6 +103,31 @@ export const SprintViewHeader: React.FC<SprintViewHeaderProps> = ({
                         </option>
                     ))}
                 </select>
+                {onOpenPermalinkDialog && (
+                    <button
+                        type="button"
+                        className={styles.copyPermalinkButton}
+                        data-testid="copy-permalink-button"
+                        title="Copy Permalink"
+                        aria-label="Copy Permalink"
+                        onClick={onOpenPermalinkDialog}
+                    >
+                        <svg
+                            width="16"
+                            height="16"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                        </svg>
+                    </button>
+                )}
                 <span className={styles.dateRange}>{formatDateRange(sprint.startdate, sprint.finishdate)}</span>
             </div>
             {teamMembers.length > 0 && (

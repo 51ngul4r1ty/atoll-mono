@@ -1,6 +1,6 @@
 // externals
 import * as React from "react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Helmet from "react-helmet";
 
 // interfaces/types
@@ -9,7 +9,12 @@ import type { SprintViewBffData } from "@atoll/api-types";
 // components
 import { TopMenuPanelContainer } from "../containers/TopMenuPanelContainer";
 import { SprintViewHeader } from "../components/molecules/SprintViewHeader";
+import { SprintPermalinkDialog } from "../components/molecules/SprintPermalinkDialog";
 import { SprintBoard } from "../components/organisms/SprintBoard";
+
+// utils
+import { slugifySprintName } from "../utils/sprintSlugUtils";
+import { encodeForUrl } from "../utils/urlUtils";
 
 // contexts
 import { AppConsumer } from "../contexts/appContextUtil";
@@ -31,6 +36,7 @@ export interface SprintViewStateProps {
 
 export interface SprintViewDispatchProps {
     onLoaded: (projectDisplayId: string, sprintDisplayId: string) => void;
+    onLoadDefaultSprint: () => void;
     onSelectSprint: (projectDisplayId: string, sprintSlug: string) => void;
     onToggleStandupFocus: (memberId: string) => void;
 }
@@ -38,28 +44,48 @@ export interface SprintViewDispatchProps {
 export type SprintViewProps = SprintViewStateProps & SprintViewDispatchProps;
 
 export const SprintView: React.FC<SprintViewProps> = (props) => {
-    const { projectDisplayId, sprintDisplayId, onLoaded } = props;
+    const { projectDisplayId, sprintDisplayId, onLoaded, onLoadDefaultSprint } = props;
+    const [isPermalinkDialogOpen, setIsPermalinkDialogOpen] = useState(false);
 
     useEffect(() => {
         if (projectDisplayId && sprintDisplayId) {
             onLoaded(projectDisplayId, sprintDisplayId);
+        } else {
+            onLoadDefaultSprint();
         }
-    }, [projectDisplayId, sprintDisplayId, onLoaded]);
+    }, [projectDisplayId, sprintDisplayId, onLoaded, onLoadDefaultSprint]);
 
     const resolvedSprint = props.sprintViewData?.sprint || null;
     const effectiveProjectDisplayId =
         projectDisplayId || (props.sprintViewData?.project?.name ? props.sprintViewData.project.name.toLowerCase() : null);
     const pageTitle = resolvedSprint ? `Sprint View - ${resolvedSprint.name}` : "Sprint View";
 
+    const buildPermalinkUrl = (): string => {
+        if (!resolvedSprint || !props.sprintViewData) {
+            return "";
+        }
+        const origin = typeof window !== "undefined" && window.location?.origin ? window.location.origin : "";
+        const projectSegment = encodeForUrl(
+            (props.sprintViewData.project.name || effectiveProjectDisplayId || "").toLowerCase()
+        );
+        const selectedSummary = props.sprintViewData.sprints.find((item) => item.id === resolvedSprint.id);
+        const sprintSegment = encodeForUrl(
+            selectedSummary?.slug || slugifySprintName(resolvedSprint.name) || resolvedSprint.id
+        );
+        return `${origin}/project/${projectSegment}/sprint/${sprintSegment}`;
+    };
+
     const renderEmptyState = () => {
         const emptyReason = props.sprintViewData?.emptyReason;
         const availableSprints = props.sprintViewData?.sprints || [];
         const message =
-            emptyReason === "NO_CURRENT_SPRINT"
-                ? "No sprint is currently in progress for this project."
-                : emptyReason === "NO_NEXT_SPRINT"
-                  ? "No upcoming sprint is scheduled for this project."
-                  : "No matching sprint found.";
+            emptyReason === "NO_SELECTED_PROJECT"
+                ? "No project is currently selected. Select a project in Plan View to view its current sprint."
+                : emptyReason === "NO_CURRENT_SPRINT"
+                  ? "No sprint is currently in progress for this project."
+                  : emptyReason === "NO_NEXT_SPRINT"
+                    ? "No upcoming sprint is scheduled for this project."
+                    : "No matching sprint found.";
 
         return (
             <div style={{ padding: "2rem", textAlign: "center" }} data-testid="sprint-view-empty">
@@ -113,6 +139,12 @@ export const SprintView: React.FC<SprintViewProps> = (props) => {
                         }
                     }}
                     onToggleStandupFocus={props.onToggleStandupFocus}
+                    onOpenPermalinkDialog={() => setIsPermalinkDialogOpen(true)}
+                />
+                <SprintPermalinkDialog
+                    isOpen={isPermalinkDialogOpen}
+                    permalinkUrl={buildPermalinkUrl()}
+                    onClose={() => setIsPermalinkDialogOpen(false)}
                 />
                 <SprintBoard
                     backlogItems={props.sprintViewData.sprintBacklogItems}

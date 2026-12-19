@@ -57,7 +57,7 @@ import {
 } from "./handlers/sprintBacklogItems";
 import { sprintUpdateStatsPostHandler } from "./handlers/sprintUpdateStats";
 import { backlogItemViewBffGetHandler } from "./handlers/views/backlogItemViewBff";
-import { sprintViewBffGetHandler } from "./handlers/views/sprintViewBff";
+import { defaultSprintViewBffGetHandler, sprintViewBffGetHandler } from "./handlers/views/sprintViewBff";
 import {
     projectDeleteHandler,
     projectGetHandler,
@@ -235,6 +235,7 @@ setupRoutes(router, `/bff/views/plan`, { get: planViewBffGetHandler });
 setupRoutes(router, `/bff/views/project/:projectDisplayId/backlog-item/:backlogItemDisplayId`, {
     get: backlogItemViewBffGetHandler
 });
+setupRoutes(router, `/bff/views/sprint`, { get: defaultSprintViewBffGetHandler });
 setupRoutes(router, `/bff/views/project/:projectDisplayId/sprint/:sprintDisplayId`, {
     get: sprintViewBffGetHandler
 });
