@@ -20,10 +20,21 @@ export interface SprintBoardProps {
 
 type WorkflowColumnKey = "not_started" | "in_progress" | "code_review" | "testing" | "accept" | "ready_to_release" | "released";
 
+const API_STATUS_TO_COLUMN_KEY: Record<string, WorkflowColumnKey> = {
+    n: "not_started",
+    p: "in_progress",
+    d: "code_review",
+    c: "testing",
+    t: "accept",
+    a: "ready_to_release",
+    r: "released"
+};
+
 const WORKFLOW_COLUMNS: Array<{
     key: WorkflowColumnKey;
     label: string;
     matches: string[];
+    storyMatches?: string[];
 }> = [
     {
         key: "not_started",
@@ -38,27 +49,32 @@ const WORKFLOW_COLUMNS: Array<{
     {
         key: "code_review",
         label: "Code Review",
-        matches: ["c", "code review", "code_review", "review"]
+        matches: ["c", "code review", "code_review", "review"],
+        storyMatches: ["d", "done", "code review", "code_review", "review"]
     },
     {
         key: "testing",
         label: "Testing",
-        matches: ["t", "testing", "qa"]
+        matches: ["t", "testing", "qa"],
+        storyMatches: ["c", "code reviewed", "code_reviewed", "reviewed", "testing", "qa"]
     },
     {
         key: "accept",
         label: "Accept",
-        matches: ["a", "accept", "accepted"]
+        matches: ["a", "accept", "accepted"],
+        storyMatches: ["t", "tested", "accept"]
     },
     {
         key: "ready_to_release",
         label: "Ready to Release",
-        matches: ["rr", "ready to release", "ready_to_release"]
+        matches: ["rr", "ready to release", "ready_to_release"],
+        storyMatches: ["a", "accepted", "rr", "ready to release", "ready_to_release"]
     },
     {
         key: "released",
         label: "Released",
-        matches: ["r", "d", "done", "released", "closed"]
+        matches: ["r", "d", "done", "released", "closed"],
+        storyMatches: ["r", "released", "closed"]
     }
 ];
 
@@ -66,6 +82,22 @@ const resolveColumnKey = (status: string | null | undefined): string => {
     const normalized = (status || "").trim().toLowerCase();
     const matched = WORKFLOW_COLUMNS.find((col) => col.matches.includes(normalized));
     return matched ? matched.key : "not_started";
+};
+
+/**
+ * Resolves a taskless backlog item's status to a workflow column key,
+ * returning null when the status is missing or does not match any column.
+ */
+export const resolveStoryColumnKey = (status: string | null | undefined): WorkflowColumnKey | null => {
+    const normalized = (status || "").trim().toLowerCase();
+    if (!normalized) {
+        return null;
+    }
+    if (Object.prototype.hasOwnProperty.call(API_STATUS_TO_COLUMN_KEY, normalized)) {
+        return API_STATUS_TO_COLUMN_KEY[normalized];
+    }
+    const matched = WORKFLOW_COLUMNS.find((col) => (col.storyMatches ?? col.matches).includes(normalized));
+    return matched ? matched.key : null;
 };
 
 const formatBacklogItemBody = (item: SprintViewBacklogItem): string => {
@@ -121,6 +153,8 @@ export const SprintBoard: React.FC<SprintBoardProps> = ({ backlogItems, triageIt
                         {backlogItems.map((item, index) => {
                             const itemKey = item.backlogItemPartId || item.id;
                             const tasks = item.tasks || [];
+                            const hasTasks = tasks.length > 0;
+                            const storyColumnKey = !hasTasks ? resolveStoryColumnKey(item.status) : null;
                             return (
                                 <div key={itemKey} className={styles.backlogRow} data-testid={`sprint-backlog-row-${itemKey}`}>
                                     <div className={styles.backlogRowHeader} data-testid={`sprint-backlog-header-${itemKey}`}>
@@ -160,23 +194,31 @@ export const SprintBoard: React.FC<SprintBoardProps> = ({ backlogItems, triageIt
                                     <div className={styles.rowColumns}>
                                         {WORKFLOW_COLUMNS.map((col) => {
                                             const columnTasks = tasks.filter((task) => resolveColumnKey(task.status) === col.key);
+                                            const showStoryStatusBlock = !hasTasks && storyColumnKey === col.key;
                                             return (
                                                 <div
                                                     key={col.key}
                                                     className={styles.statusCell}
                                                     data-testid={`sprint-cell-${item.backlogItemPartId}-${col.key}`}
                                                 >
-                                                    {columnTasks.map((task) => (
-                                                        <SprintTaskCard
-                                                            key={task.id}
-                                                            task={task}
-                                                            assignee={
-                                                                task.assignedToUserId
-                                                                    ? membersById.get(task.assignedToUserId) || null
-                                                                    : null
-                                                            }
+                                                    {showStoryStatusBlock ? (
+                                                        <div
+                                                            className={styles.storyStatusBlock}
+                                                            data-testid={`sprint-story-status-${item.friendlyId || item.id}`}
                                                         />
-                                                    ))}
+                                                    ) : hasTasks ? (
+                                                        columnTasks.map((task) => (
+                                                            <SprintTaskCard
+                                                                key={task.id}
+                                                                task={task}
+                                                                assignee={
+                                                                    task.assignedToUserId
+                                                                        ? membersById.get(task.assignedToUserId) || null
+                                                                        : null
+                                                                }
+                                                            />
+                                                        ))
+                                                    ) : null}
                                                 </div>
                                             );
                                         })}
