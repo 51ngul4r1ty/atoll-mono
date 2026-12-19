@@ -31,9 +31,13 @@ import { addIdToBody, getSimpleUuid } from "../../utils/uuidHelper";
 import { buildNewSprintStats, buildSprintStatsFromApiSprint } from "./sprintStatsHelper";
 import { fetchSprintBacklogItemsPartByItemId } from "./sprintBacklogItemHelper";
 import { fetchNextSprint } from "../fetchers/sprintFetcher";
+import { buildSprintBacklogItemFindOptionsIncludeForNested } from "./backlogItemHelper";
 
 export const fetchSprintBacklogItemsWithNested = async (sprintId: string, transaction?: Transaction) => {
-    const baseOptions: FindOptions = { ...buildOptionsFromParams({ sprintId }), include: { all: true, nested: true } };
+    const baseOptions: FindOptions = {
+        ...buildOptionsFromParams({ sprintId }),
+        include: buildSprintBacklogItemFindOptionsIncludeForNested(true)
+    };
     const options = buildOptionsWithTransaction(
         {
             ...baseOptions,
