@@ -10,7 +10,9 @@ import { TrashIcon } from "../../atoms/icons/TrashIcon";
 // style
 import { PropsWithClassName } from "../../common/types";
 
-export interface RemoveButtonStateProps extends PropsWithClassName {}
+export interface RemoveButtonStateProps extends PropsWithClassName {
+    label?: string;
+}
 
 export interface RemoveButtonDispatchProps {
     onClick: { () };
@@ -21,7 +23,7 @@ export type RemoveButtonProps = RemoveButtonStateProps & SimpleButtonProps & Rem
 export const RemoveButton: React.FC<RemoveButtonProps> = (props) => {
     return (
         <SimpleButton {...cleanPassthroughProps(props)} iconOnLeft icon={<TrashIcon />} onClick={props.onClick}>
-            Remove
+            {props.label || "Remove"}
         </SimpleButton>
     );
 };

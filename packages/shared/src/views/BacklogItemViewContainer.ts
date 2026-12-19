@@ -40,6 +40,7 @@ const mapStateToProps = (state: StateTree, ownProps: BacklogItemViewContainerOwn
         friendlyId: backlogItemSelectors.getCurrentBacklogItemFriendlyId(state),
         id: backlogItemSelectors.getCurrentBacklogItemId(state),
         openedDetailMenuBacklogItemPartId: backlogItemPartSelectors.getOpenedDetailMenuBacklogItemPartId(state),
+        openedDetailMenuBacklogItemTaskId: backlogItemPartSelectors.getOpenedDetailMenuBacklogItemTaskId(state),
         parts: backlogItemPartSelectors.getCurrentBacklogItemParts(state),
         projectDisplayId: ownProps.match.params.projectDisplayId,
         reasonPhrase: backlogItemSelectors.getCurrentBacklogItemReasonPhrase(state),

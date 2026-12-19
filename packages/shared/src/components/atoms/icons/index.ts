@@ -25,6 +25,7 @@ export * from "./StatusInProgressIcon";
 export * from "./StatusNotStartedIcon";
 export * from "./StatusReleasedIcon";
 export * from "./StoryIcon";
+export * from "./TaskIcon";
 export * from "./TrashIcon";
 export * from "./VerticalCollapseIcon";
 export * from "./VerticalExpandIcon";
