@@ -82,4 +82,29 @@ describe("SprintView", () => {
         );
         expect(getByTestId("sprint-view-empty").textContent).toContain("No sprint is currently in progress");
     });
+
+    it("renders statusUpdateError alert banner when a story status update fails", () => {
+        const { getByTestId } = render(
+            <SprintView
+                {...baseProps}
+                statusUpdateError="Unable to update story status. Please try again."
+                sprintViewData={{
+                    project: { id: "proj-1", name: "Halo" },
+                    sprint: {
+                        id: "sprint-1",
+                        name: "Sprint 1",
+                        startdate: "2026-12-01",
+                        finishdate: "2026-12-14",
+                        status: "in_progress"
+                    } as any,
+                    sprints: [],
+                    sprintBacklogItems: [],
+                    emptyReason: null
+                }}
+            />
+        );
+        expect(getByTestId("sprint-status-update-error").textContent).toBe(
+            "Unable to update story status. Please try again."
+        );
+    });
 });

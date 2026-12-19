@@ -21,6 +21,7 @@ import { AppConsumer } from "../contexts/appContextUtil";
 
 // consts/enums
 import { EditMode } from "../components/common/componentEnums";
+import { BacklogItemStatus } from "../types/backlogItemEnums";
 
 export interface SprintViewStateProps {
     editMode: EditMode;
@@ -30,6 +31,7 @@ export interface SprintViewStateProps {
     sprintDisplayId: string | null;
     loading: boolean;
     error: string | null;
+    statusUpdateError?: string | null;
     sprintViewData: SprintViewBffData | null;
     focusedMemberId: string | null;
 }
@@ -39,6 +41,7 @@ export interface SprintViewDispatchProps {
     onLoadDefaultSprint: () => void;
     onSelectSprint: (projectDisplayId: string, sprintSlug: string) => void;
     onToggleStandupFocus: (memberId: string) => void;
+    onUpdateStoryStatus?: (sprintId: string, backlogItemPartId: string, status: BacklogItemStatus) => void;
 }
 
 export type SprintViewProps = SprintViewStateProps & SprintViewDispatchProps;
@@ -146,10 +149,32 @@ export const SprintView: React.FC<SprintViewProps> = (props) => {
                     permalinkUrl={buildPermalinkUrl()}
                     onClose={() => setIsPermalinkDialogOpen(false)}
                 />
+                {props.statusUpdateError ? (
+                    <div
+                        role="alert"
+                        data-testid="sprint-status-update-error"
+                        style={{
+                            margin: "0.5rem 1.25rem 0",
+                            padding: "0.5rem 0.75rem",
+                            backgroundColor: "#fde8e8",
+                            color: "#9b1c1c",
+                            border: "1px solid #f8b4b4",
+                            borderRadius: "2px",
+                            fontSize: "0.85rem"
+                        }}
+                    >
+                        {props.statusUpdateError}
+                    </div>
+                ) : null}
                 <SprintBoard
                     backlogItems={props.sprintViewData.sprintBacklogItems}
                     triageItems={props.sprintViewData.triageItems}
                     teamMembers={props.sprintViewData.teamMembers}
+                    onStoryStatusChange={(backlogItemPartId, newStatus) => {
+                        if (props.onUpdateStoryStatus) {
+                            props.onUpdateStoryStatus(resolvedSprint.id, backlogItemPartId, newStatus);
+                        }
+                    }}
                 />
             </>
         );

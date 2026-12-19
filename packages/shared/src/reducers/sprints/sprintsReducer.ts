@@ -9,7 +9,11 @@ import type {
     ApiGetBffViewsSprintSuccessAction
 } from "../../actions/apiBffViewsSprint";
 import type { SprintViewBffData } from "@atoll/api-types";
-import type { ApiGetSprintBacklogItemsSuccessAction, ApiSplitSprintItemSuccessAction } from "../../actions/apiSprintBacklog";
+import type {
+    ApiGetSprintBacklogItemsSuccessAction,
+    ApiSplitSprintItemSuccessAction,
+    ApiSprintBacklogItemSetStatusActionParams
+} from "../../actions/apiSprintBacklog";
 import {
     AddSprintAction,
     CancelEditSprintAction,
@@ -53,6 +57,7 @@ import { ShowSprintBacklogItemDetailAction } from "../../actions/sprintBacklogAc
 // utils
 import { calcToggledOpenMenuItemId } from "../../utils/dropdownMenuUtils";
 import { mapApiItemsToSprints } from "../../mappers/sprintMappers";
+import { mapBacklogItemStatusToApi } from "../../mappers/statusMappers";
 import { shouldHideDetailMenu } from "../../components/utils/itemDetailMenuUtils";
 import {
     rebuildAllItems,
@@ -70,6 +75,8 @@ import * as logger from "../../utils/logger";
 export type SprintViewState = Readonly<{
     loading: boolean;
     error: string | null;
+    statusUpdateError: string | null;
+    previousStatusByPartId: Record<string, string>;
     data: SprintViewBffData | null;
     focusedMemberId: string | null;
 }>;
@@ -101,6 +108,8 @@ export const sprintsReducerInitialState = Object.freeze<SprintsState>({
     sprintView: {
         loading: false,
         error: null,
+        statusUpdateError: null,
+        previousStatusByPartId: {},
         data: null,
         focusedMemberId: null
     },
@@ -139,6 +148,8 @@ export const sprintsReducer = (state: SprintsState = sprintsReducerInitialState,
                 draft.sprintView = {
                     loading: true,
                     error: null,
+                    statusUpdateError: null,
+                    previousStatusByPartId: {},
                     data: draft.sprintView?.data || null,
                     focusedMemberId: draft.sprintView?.focusedMemberId || null
                 };
@@ -149,6 +160,8 @@ export const sprintsReducer = (state: SprintsState = sprintsReducerInitialState,
                 draft.sprintView = {
                     loading: false,
                     error: null,
+                    statusUpdateError: null,
+                    previousStatusByPartId: {},
                     data: actionTyped.payload.response.data,
                     focusedMemberId: null
                 };
@@ -163,6 +176,8 @@ export const sprintsReducer = (state: SprintsState = sprintsReducerInitialState,
                 draft.sprintView = {
                     loading: false,
                     error: errorMessage,
+                    statusUpdateError: null,
+                    previousStatusByPartId: {},
                     data: null,
                     focusedMemberId: null
                 };
@@ -175,9 +190,67 @@ export const sprintsReducer = (state: SprintsState = sprintsReducerInitialState,
                 draft.sprintView = {
                     loading: draft.sprintView?.loading || false,
                     error: draft.sprintView?.error || null,
+                    statusUpdateError: draft.sprintView?.statusUpdateError || null,
+                    previousStatusByPartId: draft.sprintView?.previousStatusByPartId || {},
                     data: draft.sprintView?.data || null,
                     focusedMemberId: currentFocused === targetId ? null : targetId
                 };
+                return;
+            }
+            case ActionTypes.API_PATCH_BACKLOG_ITEM_REQUEST: {
+                const actionParams = (action as { meta?: { actionParams?: ApiSprintBacklogItemSetStatusActionParams } }).meta
+                    ?.actionParams;
+                const partId = actionParams?.backlogItemPartId;
+                const targetItem = partId
+                    ? draft.sprintView?.data?.sprintBacklogItems?.find((item) => item.backlogItemPartId === partId)
+                    : undefined;
+                if (targetItem && actionParams?.status !== undefined) {
+                    if (!draft.sprintView.previousStatusByPartId) {
+                        draft.sprintView.previousStatusByPartId = {};
+                    }
+                    draft.sprintView.previousStatusByPartId[partId] = targetItem.status;
+                    const mappedStatus = mapBacklogItemStatusToApi(actionParams.status);
+                    if (mappedStatus) {
+                        targetItem.status = mappedStatus;
+                    }
+                    draft.sprintView.statusUpdateError = null;
+                }
+                return;
+            }
+            case ActionTypes.API_PATCH_BACKLOG_ITEM_SUCCESS: {
+                const actionParams = (action as { meta?: { actionParams?: ApiSprintBacklogItemSetStatusActionParams } }).meta
+                    ?.actionParams;
+                const partId = actionParams?.backlogItemPartId;
+                if (partId && draft.sprintView?.previousStatusByPartId) {
+                    delete draft.sprintView.previousStatusByPartId[partId];
+                }
+                if (draft.sprintView) {
+                    draft.sprintView.statusUpdateError = null;
+                }
+                return;
+            }
+            case ActionTypes.API_PATCH_BACKLOG_ITEM_FAILURE: {
+                const actionTyped = action as {
+                    meta?: { actionParams?: ApiSprintBacklogItemSetStatusActionParams };
+                    payload?: { message?: string; error?: { message?: string } };
+                };
+                const partId = actionTyped.meta?.actionParams?.backlogItemPartId;
+                const previousStatus = partId ? draft.sprintView?.previousStatusByPartId?.[partId] : undefined;
+                if (partId && previousStatus !== undefined) {
+                    const targetItem = draft.sprintView?.data?.sprintBacklogItems?.find(
+                        (item) => item.backlogItemPartId === partId
+                    );
+                    if (targetItem) {
+                        targetItem.status = previousStatus;
+                    }
+                    delete draft.sprintView.previousStatusByPartId[partId];
+                }
+                if (draft.sprintView) {
+                    draft.sprintView.statusUpdateError =
+                        actionTyped.payload?.message ||
+                        actionTyped.payload?.error?.message ||
+                        "Unable to update story status. Please try again.";
+                }
                 return;
             }
             case ActionTypes.API_GET_BFF_VIEWS_PLAN_SUCCESS: {

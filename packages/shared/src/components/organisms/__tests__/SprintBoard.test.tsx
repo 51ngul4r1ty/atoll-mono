@@ -1,10 +1,11 @@
 // externals
 import * as React from "react";
 import "jest";
-import { render } from "@testing-library/react";
+import { fireEvent, render } from "@testing-library/react";
 
 // interfaces/types
 import type { SprintViewBacklogItem } from "@atoll/api-types";
+import { BacklogItemStatus } from "../../../types/backlogItemEnums";
 
 // code under test
 import { SprintBoard, resolveStoryColumnKey } from "../SprintBoard";
@@ -198,6 +199,130 @@ describe("SprintBoard", () => {
         rerender(<SprintBoard backlogItems={[baseStory]} />);
         expect(queryByTestId("sprint-story-status-S-173")).toBeTruthy();
         expect(queryByTestId("sprint-task-S-173.01")).toBeNull();
+    });
+
+    it("allows dragging a taskless story status block to supported swimlanes in its own row", () => {
+        const onStoryStatusChange = jest.fn();
+        const story = makeBacklogItem({
+            id: "story-1",
+            backlogItemPartId: "part-1",
+            friendlyId: "S-1",
+            status: "N",
+            tasks: []
+        });
+
+        const { getByTestId } = render(<SprintBoard backlogItems={[story]} onStoryStatusChange={onStoryStatusChange} />);
+        const storyBlock = getByTestId("sprint-story-status-S-1");
+        expect(storyBlock.getAttribute("draggable")).toBe("true");
+
+        const targetTransitions: Array<{ colKey: string; expectedStatus: BacklogItemStatus }> = [
+            { colKey: "in_progress", expectedStatus: BacklogItemStatus.InProgress },
+            { colKey: "code_review", expectedStatus: BacklogItemStatus.Done },
+            { colKey: "ready_to_release", expectedStatus: BacklogItemStatus.Accepted },
+            { colKey: "released", expectedStatus: BacklogItemStatus.Released }
+        ];
+
+        targetTransitions.forEach(({ colKey, expectedStatus }) => {
+            fireEvent.dragStart(storyBlock);
+            const targetCell = getByTestId(`sprint-cell-part-1-${colKey}`);
+            fireEvent.dragOver(targetCell);
+            fireEvent.drop(targetCell);
+            expect(onStoryStatusChange).toHaveBeenLastCalledWith("part-1", expectedStatus);
+        });
+        expect(onStoryStatusChange).toHaveBeenCalledTimes(4);
+    });
+
+    it("ignores drops onto the same column or onto another story's row", () => {
+        const onStoryStatusChange = jest.fn();
+        const story1 = makeBacklogItem({
+            id: "story-1",
+            backlogItemPartId: "part-1",
+            friendlyId: "S-1",
+            status: "N",
+            tasks: []
+        });
+        const story2 = makeBacklogItem({
+            id: "story-2",
+            backlogItemPartId: "part-2",
+            friendlyId: "S-2",
+            status: "P",
+            tasks: []
+        });
+
+        const { getByTestId } = render(<SprintBoard backlogItems={[story1, story2]} onStoryStatusChange={onStoryStatusChange} />);
+        const story1Block = getByTestId("sprint-story-status-S-1");
+
+        // Same column drop
+        fireEvent.dragStart(story1Block);
+        fireEvent.dragOver(getByTestId("sprint-cell-part-1-not_started"));
+        fireEvent.drop(getByTestId("sprint-cell-part-1-not_started"));
+        expect(onStoryStatusChange).not.toHaveBeenCalled();
+
+        // Cross-row drop
+        fireEvent.dragStart(story1Block);
+        fireEvent.dragOver(getByTestId("sprint-cell-part-2-in_progress"));
+        fireEvent.drop(getByTestId("sprint-cell-part-2-in_progress"));
+        expect(onStoryStatusChange).not.toHaveBeenCalled();
+    });
+
+    it("disables unsupported swimlanes during drag and ignores drops onto them", () => {
+        const onStoryStatusChange = jest.fn();
+        const story = makeBacklogItem({
+            id: "story-1",
+            backlogItemPartId: "part-1",
+            friendlyId: "S-1",
+            status: "N",
+            tasks: []
+        });
+
+        const { getByTestId } = render(<SprintBoard backlogItems={[story]} onStoryStatusChange={onStoryStatusChange} />);
+        const storyBlock = getByTestId("sprint-story-status-S-1");
+        const testingHeader = getByTestId("sprint-column-header-testing");
+        const testingCell = getByTestId("sprint-cell-part-1-testing");
+        const inProgressHeader = getByTestId("sprint-column-header-in_progress");
+
+        fireEvent.dragStart(storyBlock);
+
+        expect(testingHeader.getAttribute("aria-disabled")).toBe("true");
+        expect(testingCell.getAttribute("aria-disabled")).toBe("true");
+        expect(inProgressHeader.getAttribute("aria-disabled")).toBeNull();
+
+        fireEvent.dragOver(testingCell);
+        fireEvent.drop(testingCell);
+        expect(onStoryStatusChange).not.toHaveBeenCalled();
+        expect(testingCell.getAttribute("aria-disabled")).toBeNull();
+    });
+
+    it("keeps task cards non-draggable and does not trigger swimlane dimming", () => {
+        const onStoryStatusChange = jest.fn();
+        const taskedStory = makeBacklogItem({
+            id: "story-529",
+            backlogItemPartId: "part-529",
+            friendlyId: "S-529",
+            status: "P",
+            tasks: [
+                {
+                    id: "task-1",
+                    backlogItemPartId: "part-529",
+                    friendlyId: "T-529.02",
+                    title: "add endpoint to POST labels",
+                    status: "P",
+                    hours: 1,
+                    startedAt: null,
+                    finishedAt: null,
+                    createdAt: "2026-12-01T00:00:00Z",
+                    updatedAt: "2026-12-01T00:00:00Z"
+                }
+            ]
+        });
+
+        const { getByTestId } = render(<SprintBoard backlogItems={[taskedStory]} onStoryStatusChange={onStoryStatusChange} />);
+        const taskCard = getByTestId("sprint-task-T-529.02");
+        expect(taskCard.getAttribute("draggable")).toBeNull();
+
+        fireEvent.dragStart(taskCard);
+        expect(getByTestId("sprint-column-header-code_review").getAttribute("aria-disabled")).toBeNull();
+        expect(onStoryStatusChange).not.toHaveBeenCalled();
     });
 
     it("renders StoryIcon/IssueIcon and role phrase in backlog headers and TaskIcon in task card headers", () => {

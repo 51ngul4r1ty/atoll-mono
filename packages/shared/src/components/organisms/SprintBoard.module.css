@@ -176,6 +176,20 @@
     border-radius: 2px;
     flex: 1;
     min-height: 4.5rem;
+    cursor: grab;
+}
+
+.storyStatusBlock:active {
+    cursor: grabbing;
+}
+
+.disabledTarget {
+    opacity: 0.5;
+}
+
+.dropTargetActive {
+    outline: 2px dashed #183654;
+    background-color: rgba(255, 255, 255, 0.32);
 }
 
 .emptyBoard {
