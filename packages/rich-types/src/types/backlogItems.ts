@@ -3,6 +3,8 @@ export enum BacklogItemStatus {
     NotStarted = 1,
     InProgress = 2,
     Done = 3,
-    Accepted = 4,
-    Released = 5
+    CodeReviewed = 4,
+    Tested = 5,
+    Accepted = 6,
+    Released = 7
 }

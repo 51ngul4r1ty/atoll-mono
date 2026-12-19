@@ -94,6 +94,7 @@ export const InnerDropDownList: React.FC<DropDownListProps & DropDownListInnerSt
                 window.removeEventListener("resize", updateListPosition);
             };
         }
+        return undefined;
     }, [opened]);
 
     const handleTriggerClick = () => {

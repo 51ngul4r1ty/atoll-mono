@@ -229,6 +229,35 @@ export const sprintBacklogItemDoneClick = (sprintId: string, backlogItemId: stri
     }
 });
 
+export type SprintBacklogItemCodeReviewedClickAction = {
+    type: typeof ActionTypes.SPRINT_BACKLOG_ITEM_CODE_REVIEWED_CLICK;
+    payload: SprintBacklogItemStatusClickPayload;
+};
+
+export const sprintBacklogItemCodeReviewedClick = (
+    sprintId: string,
+    backlogItemId: string
+): SprintBacklogItemCodeReviewedClickAction => ({
+    type: ActionTypes.SPRINT_BACKLOG_ITEM_CODE_REVIEWED_CLICK,
+    payload: {
+        sprintId,
+        backlogItemId
+    }
+});
+
+export type SprintBacklogItemTestedClickAction = {
+    type: typeof ActionTypes.SPRINT_BACKLOG_ITEM_TESTED_CLICK;
+    payload: SprintBacklogItemStatusClickPayload;
+};
+
+export const sprintBacklogItemTestedClick = (sprintId: string, backlogItemId: string): SprintBacklogItemTestedClickAction => ({
+    type: ActionTypes.SPRINT_BACKLOG_ITEM_TESTED_CLICK,
+    payload: {
+        sprintId,
+        backlogItemId
+    }
+});
+
 export type SprintBacklogItemInProgressClickAction = {
     type: typeof ActionTypes.SPRINT_BACKLOG_ITEM_IN_PROGRESS_CLICK;
     payload: SprintBacklogItemStatusClickPayload;

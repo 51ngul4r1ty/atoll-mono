@@ -218,6 +218,8 @@ describe("SprintBoard", () => {
         const targetTransitions: Array<{ colKey: string; expectedStatus: BacklogItemStatus }> = [
             { colKey: "in_progress", expectedStatus: BacklogItemStatus.InProgress },
             { colKey: "code_review", expectedStatus: BacklogItemStatus.Done },
+            { colKey: "testing", expectedStatus: BacklogItemStatus.CodeReviewed },
+            { colKey: "accept", expectedStatus: BacklogItemStatus.Tested },
             { colKey: "ready_to_release", expectedStatus: BacklogItemStatus.Accepted },
             { colKey: "released", expectedStatus: BacklogItemStatus.Released }
         ];
@@ -229,7 +231,7 @@ describe("SprintBoard", () => {
             fireEvent.drop(targetCell);
             expect(onStoryStatusChange).toHaveBeenLastCalledWith("part-1", expectedStatus);
         });
-        expect(onStoryStatusChange).toHaveBeenCalledTimes(4);
+        expect(onStoryStatusChange).toHaveBeenCalledTimes(6);
     });
 
     it("ignores drops onto the same column or onto another story's row", () => {
@@ -265,7 +267,7 @@ describe("SprintBoard", () => {
         expect(onStoryStatusChange).not.toHaveBeenCalled();
     });
 
-    it("disables unsupported swimlanes during drag and ignores drops onto them", () => {
+    it("keeps all 7 workflow swimlane headers and cells enabled during drag", () => {
         const onStoryStatusChange = jest.fn();
         const story = makeBacklogItem({
             id: "story-1",
@@ -277,19 +279,19 @@ describe("SprintBoard", () => {
 
         const { getByTestId } = render(<SprintBoard backlogItems={[story]} onStoryStatusChange={onStoryStatusChange} />);
         const storyBlock = getByTestId("sprint-story-status-S-1");
+        const codeReviewHeader = getByTestId("sprint-column-header-code_review");
         const testingHeader = getByTestId("sprint-column-header-testing");
         const testingCell = getByTestId("sprint-cell-part-1-testing");
         const inProgressHeader = getByTestId("sprint-column-header-in_progress");
 
         fireEvent.dragStart(storyBlock);
 
-        expect(testingHeader.getAttribute("aria-disabled")).toBe("true");
-        expect(testingCell.getAttribute("aria-disabled")).toBe("true");
+        expect(testingHeader.getAttribute("aria-disabled")).toBeNull();
+        expect(testingCell.getAttribute("aria-disabled")).toBeNull();
+        expect(codeReviewHeader.getAttribute("aria-disabled")).toBeNull();
         expect(inProgressHeader.getAttribute("aria-disabled")).toBeNull();
 
-        fireEvent.dragOver(testingCell);
-        fireEvent.drop(testingCell);
-        expect(onStoryStatusChange).not.toHaveBeenCalled();
+        fireEvent.dragEnd(storyBlock);
         expect(testingCell.getAttribute("aria-disabled")).toBeNull();
     });
 
@@ -460,13 +462,13 @@ describe("SprintBoard", () => {
 
         // Dragging collapsed story box updates status via onStoryStatusChange (including dragLeave cleanup)
         fireEvent.dragStart(collapsedStoryBox);
-        const codeReviewCell = getByTestId("sprint-cell-part-529-code_review");
-        fireEvent.dragOver(codeReviewCell);
-        fireEvent.dragLeave(codeReviewCell);
-        const readyToReleaseCell = getByTestId("sprint-cell-part-529-ready_to_release");
-        fireEvent.dragOver(readyToReleaseCell);
-        fireEvent.drop(readyToReleaseCell);
-        expect(onStoryStatusChange).toHaveBeenCalledWith("part-529", BacklogItemStatus.Accepted);
+        const testingCell = getByTestId("sprint-cell-part-529-testing");
+        fireEvent.dragOver(testingCell);
+        fireEvent.dragLeave(testingCell);
+        const acceptCell = getByTestId("sprint-cell-part-529-accept");
+        fireEvent.dragOver(acceptCell);
+        fireEvent.drop(acceptCell);
+        expect(onStoryStatusChange).toHaveBeenCalledWith("part-529", BacklogItemStatus.Tested);
 
         // Re-expand first story (including keyboard-focusable native button activation)
         toggle1.focus();

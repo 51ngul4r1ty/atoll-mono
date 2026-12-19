@@ -69,10 +69,12 @@ export type SprintPlanningPanelDispatchProps = {
     onArchivedFilterChange: OnArchivedFilterChange;
     onBacklogItemAcceptedClick: { (sprintId: string, backlogItemId: string): void };
     onBacklogItemDoneClick: { (sprintId: string, backlogItemId: string): void };
+    onBacklogItemCodeReviewedClick: { (sprintId: string, backlogItemId: string): void };
     onBacklogItemIdClick: { (sprintId: string, backlogItemId: string): void };
     onBacklogItemInProgressClick: { (sprintId: string, backlogItemId: string): void };
     onBacklogItemNotStartedClick: { (sprintId: string, backlogItemId: string): void };
     onBacklogItemReleasedClick: { (sprintId: string, backlogItemId: string): void };
+    onBacklogItemTestedClick: { (sprintId: string, backlogItemId: string): void };
     onDetailClick: { (sprintId: string, backlogItemId: string): void };
     onExpandCollapse: { (id: string, expand: boolean): void };
     onMoveItemToBacklogClick: { (sprintId: string, backlogItemId: string): void };
@@ -133,6 +135,11 @@ export const InnerSprintPlanningPanel: React.FC<SprintPlanningPanelProps> = (pro
             props.onBacklogItemDoneClick(sprintId, backlogItemId);
         }
     };
+    const onBacklogItemCodeReviewedClick = (sprintId: string, backlogItemId: string) => {
+        if (props.onBacklogItemCodeReviewedClick) {
+            props.onBacklogItemCodeReviewedClick(sprintId, backlogItemId);
+        }
+    };
     const onBacklogItemInProgressClick = (sprintId: string, backlogItemId: string) => {
         if (props.onBacklogItemInProgressClick) {
             props.onBacklogItemInProgressClick(sprintId, backlogItemId);
@@ -146,6 +153,11 @@ export const InnerSprintPlanningPanel: React.FC<SprintPlanningPanelProps> = (pro
     const onBacklogItemReleasedClick = (sprintId: string, backlogItemId: string) => {
         if (props.onBacklogItemReleasedClick) {
             props.onBacklogItemReleasedClick(sprintId, backlogItemId);
+        }
+    };
+    const onBacklogItemTestedClick = (sprintId: string, backlogItemId: string) => {
+        if (props.onBacklogItemTestedClick) {
+            props.onBacklogItemTestedClick(sprintId, backlogItemId);
         }
     };
     const classNameToUse = buildClassName(css.sprintPlanningPanel, css.backlogItemPlanningPanel, props.className);
@@ -234,6 +246,9 @@ export const InnerSprintPlanningPanel: React.FC<SprintPlanningPanelProps> = (pro
                         onBacklogItemDoneClick={(backlogItemId: string) => {
                             onBacklogItemDoneClick(sprint.id, backlogItemId);
                         }}
+                        onBacklogItemCodeReviewedClick={(backlogItemId: string) => {
+                            onBacklogItemCodeReviewedClick(sprint.id, backlogItemId);
+                        }}
                         onBacklogItemInProgressClick={(backlogItemId: string) => {
                             onBacklogItemInProgressClick(sprint.id, backlogItemId);
                         }}
@@ -242,6 +257,9 @@ export const InnerSprintPlanningPanel: React.FC<SprintPlanningPanelProps> = (pro
                         }}
                         onBacklogItemReleasedClick={(backlogItemId: string) => {
                             onBacklogItemReleasedClick(sprint.id, backlogItemId);
+                        }}
+                        onBacklogItemTestedClick={(backlogItemId: string) => {
+                            onBacklogItemTestedClick(sprint.id, backlogItemId);
                         }}
                     />
                 </div>

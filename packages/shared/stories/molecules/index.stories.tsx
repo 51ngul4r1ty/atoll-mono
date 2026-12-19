@@ -97,6 +97,8 @@ storiesOf("Molecules/Cards/BacklogItemCard", module)
                         NotStarted: BacklogItemStatus.NotStarted,
                         InProgress: BacklogItemStatus.InProgress,
                         Done: BacklogItemStatus.Done,
+                        CodeReviewed: BacklogItemStatus.CodeReviewed,
+                        Tested: BacklogItemStatus.Tested,
                         Accepted: BacklogItemStatus.Accepted,
                         Released: BacklogItemStatus.Released
                     },

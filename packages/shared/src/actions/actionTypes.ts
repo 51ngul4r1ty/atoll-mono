@@ -295,9 +295,11 @@ export const SPRINT_BACKLOG_ITEM_DETAIL_CLICK = "app/click:sprint-backlog-item-d
 
 export const SPRINT_BACKLOG_ITEM_ACCEPTED_CLICK = "app/status-accepted:sprint-backlog-item";
 export const SPRINT_BACKLOG_ITEM_DONE_CLICK = "app/status-done:sprint-backlog-item";
+export const SPRINT_BACKLOG_ITEM_CODE_REVIEWED_CLICK = "app/status-code-reviewed:sprint-backlog-item";
 export const SPRINT_BACKLOG_ITEM_IN_PROGRESS_CLICK = "app/status-in-progress:sprint-backlog-item";
 export const SPRINT_BACKLOG_ITEM_NOT_STARTED_CLICK = "app/status-not-started:sprint-backlog-item";
 export const SPRINT_BACKLOG_ITEM_RELEASED_CLICK = "app/status-released:sprint-backlog-item";
+export const SPRINT_BACKLOG_ITEM_TESTED_CLICK = "app/status-tested:sprint-backlog-item";
 
 export const ADD_PRODUCT_BACKLOG_ITEM = "app/add:product-backlog-item";
 export const REMOVE_PRODUCT_BACKLOG_ITEM = "app/remove:product-backlog-item";

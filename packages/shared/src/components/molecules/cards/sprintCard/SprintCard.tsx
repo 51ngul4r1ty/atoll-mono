@@ -114,9 +114,11 @@ export const InnerSprintCard: React.FC<InnerSprintCardProps> = (props) => {
             props.onSplitBacklogItemClick,
             props.onBacklogItemAcceptedClick,
             props.onBacklogItemDoneClick,
+            props.onBacklogItemCodeReviewedClick,
             props.onBacklogItemInProgressClick,
             props.onBacklogItemNotStartedClick,
-            props.onBacklogItemReleasedClick
+            props.onBacklogItemReleasedClick,
+            props.onBacklogItemTestedClick
         )
     ) : (
         <SmartSpinner

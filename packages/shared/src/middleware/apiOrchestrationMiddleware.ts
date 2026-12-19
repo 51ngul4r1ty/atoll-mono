@@ -68,7 +68,9 @@ import {
     SprintBacklogItemNotStartedClickAction,
     SprintBacklogItemReleasedClickAction,
     SprintMoveItemToBacklogClickAction,
-    SprintSplitBacklogItemClickAction
+    SprintSplitBacklogItemClickAction,
+    SprintBacklogItemCodeReviewedClickAction,
+    SprintBacklogItemTestedClickAction
 } from "../actions/sprintBacklogActions";
 import { apiGetSprints, apiPostSprint, apiPutSprint } from "../actions/apiSprints";
 import { clearPostLoginReturnRoute, setEditMode } from "../actions/appActions";
@@ -369,6 +371,22 @@ export const apiOrchestrationMiddleware: Middleware<{}, StateTree> = (store: Sto
             const backlogItemId = actionTyped.payload.backlogItemId;
             const backlogItemPartId = sprintBacklogSelectors.lookupPartIdForBacklogItemInSprint(state, sprintId, backlogItemId);
             store.dispatch(apiSprintBacklogItemSetStatus(sprintId, backlogItemPartId, BacklogItemStatus.Done));
+            break;
+        }
+        case ActionTypes.SPRINT_BACKLOG_ITEM_CODE_REVIEWED_CLICK: {
+            const actionTyped = action as SprintBacklogItemCodeReviewedClickAction;
+            const sprintId = actionTyped.payload.sprintId;
+            const backlogItemId = actionTyped.payload.backlogItemId;
+            const backlogItemPartId = sprintBacklogSelectors.lookupPartIdForBacklogItemInSprint(state, sprintId, backlogItemId);
+            store.dispatch(apiSprintBacklogItemSetStatus(sprintId, backlogItemPartId, BacklogItemStatus.CodeReviewed));
+            break;
+        }
+        case ActionTypes.SPRINT_BACKLOG_ITEM_TESTED_CLICK: {
+            const actionTyped = action as SprintBacklogItemTestedClickAction;
+            const sprintId = actionTyped.payload.sprintId;
+            const backlogItemId = actionTyped.payload.backlogItemId;
+            const backlogItemPartId = sprintBacklogSelectors.lookupPartIdForBacklogItemInSprint(state, sprintId, backlogItemId);
+            store.dispatch(apiSprintBacklogItemSetStatus(sprintId, backlogItemPartId, BacklogItemStatus.Tested));
             break;
         }
         case ActionTypes.SPRINT_BACKLOG_ITEM_IN_PROGRESS_CLICK: {
