@@ -41,6 +41,10 @@ export const API_GET_BFF_VIEWS_PLAN_FAILURE = buildFailureActionName(Names.GET_B
 export const API_GET_BFF_VIEWS_BACKLOG_ITEM_REQUEST = buildRequestActionName(Names.GET_BFF_VIEWS_BACKLOG_ITEM);
 export const API_GET_BFF_VIEWS_BACKLOG_ITEM_SUCCESS = buildSuccessActionName(Names.GET_BFF_VIEWS_BACKLOG_ITEM);
 export const API_GET_BFF_VIEWS_BACKLOG_ITEM_FAILURE = buildFailureActionName(Names.GET_BFF_VIEWS_BACKLOG_ITEM);
+
+export const API_GET_BFF_VIEWS_SPRINT_REQUEST = buildRequestActionName(Names.GET_BFF_VIEWS_SPRINT);
+export const API_GET_BFF_VIEWS_SPRINT_SUCCESS = buildSuccessActionName(Names.GET_BFF_VIEWS_SPRINT);
+export const API_GET_BFF_VIEWS_SPRINT_FAILURE = buildFailureActionName(Names.GET_BFF_VIEWS_SPRINT);
 //#endregion
 
 // #region Backlog Item Resource
@@ -255,6 +259,7 @@ export const CLEAR_RETURN_ROUTE = "app/clear:return-route";
 export const LOGIN_USER = "app/user:login-user";
 
 export const EXPAND_SPRINT_PANEL = "app/expand:sprint-panel";
+export const TOGGLE_SPRINT_STANDUP_FOCUS = "app/toggle:sprint-standup-focus";
 export const COLLAPSE_SPRINT_PANEL = "app/collapse:sprint-panel";
 
 export const ADD_SPRINT_FORM = "app/add:sprint-form";

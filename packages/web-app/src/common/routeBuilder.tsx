@@ -18,6 +18,7 @@ import {
     HOME_VIEW_ROUTE,
     PLAN_VIEW_ROUTE,
     SPRINT_VIEW_ROUTE,
+    PROJECT_SPRINT_VIEW_ROUTE,
     REVIEW_VIEW_ROUTE,
     DEBUG_PBI_VIEW_ROUTE,
     BACKLOGITEM_VIEW_ROUTE
@@ -31,6 +32,7 @@ const appRoutes = (
                 <Route path={HOME_VIEW_ROUTE} exact component={LoginViewContainer} />
                 <Route path={PLAN_VIEW_ROUTE} exact component={PlanViewContainer} />
                 <Route path={SPRINT_VIEW_ROUTE} exact component={SprintViewContainer} />
+                <Route path={PROJECT_SPRINT_VIEW_ROUTE} exact component={SprintViewContainer} />
                 <Route path={REVIEW_VIEW_ROUTE} exact component={ReviewViewContainer} />
                 <Route path={DEBUG_PBI_VIEW_ROUTE} exact component={ProductBacklogItemViewContainer} />
                 <Route path={BACKLOGITEM_VIEW_ROUTE} exact component={BacklogItemViewContainer} />

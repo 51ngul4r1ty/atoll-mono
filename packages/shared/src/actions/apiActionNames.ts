@@ -45,3 +45,5 @@ export const PUT_BACKLOG_ITEM_MILESTONES = "update-backlog-item-milestones";
 export const GET_BFF_VIEWS_PLAN = "get-bff-views-plan";
 
 export const GET_BFF_VIEWS_BACKLOG_ITEM = "get-bff-views-backlog-item";
+
+export const GET_BFF_VIEWS_SPRINT = "get-bff-views-sprint";
