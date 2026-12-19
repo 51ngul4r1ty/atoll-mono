@@ -1,5 +1,13 @@
 // libraries
-import { ApiProject, ApiSprint, ApiBacklogItemPart, ApiBacklogItem, cloneWithoutNested, ApiMilestone } from "@atoll/shared";
+import {
+    ApiProject,
+    ApiSprint,
+    ApiBacklogItemPart,
+    ApiBacklogItemTask,
+    ApiBacklogItem,
+    cloneWithoutNested,
+    ApiMilestone
+} from "@atoll/shared";
 
 // utils
 import { convertBooleanToDbChar, convertApiDateToDate, convertFloatToDbNumber } from "../conversionUtils";
@@ -60,6 +68,26 @@ export const mapApiToDbBacklogItemPart = (backlogItemPart: ApiBacklogItemPart, m
         finishedAt: convertApiDateToDate(backlogItemPart.finishedAt),
         startedAt: convertApiDateToDate(backlogItemPart.startedAt),
         updatedAt: convertApiDateToDate(backlogItemPart.updatedAt)
+    };
+    return {
+        ...dataValues,
+        dataValues: cloneWithoutNested(dataValues)
+    };
+};
+
+/**
+ * Map a Backlog Item Task API object to the field values that need to be persisted in a database.
+ * @param backlogItemTask object passed into REST API call as-is
+ * @param mapOptions optional parameter to determine whether to preserve structure or not, patching requires leaving out fields that
+ *        aren't provided in the input.
+ */
+export const mapApiToDbBacklogItemTask = (backlogItemTask: ApiBacklogItemTask, mapOptions?: ApiToDataAccessMapOptions) => {
+    const dataValues = {
+        ...backlogItemTask,
+        createdAt: convertApiDateToDate(backlogItemTask.createdAt),
+        finishedAt: convertApiDateToDate(backlogItemTask.finishedAt),
+        startedAt: convertApiDateToDate(backlogItemTask.startedAt),
+        updatedAt: convertApiDateToDate(backlogItemTask.updatedAt)
     };
     return {
         ...dataValues,

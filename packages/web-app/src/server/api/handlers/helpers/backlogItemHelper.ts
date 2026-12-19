@@ -8,6 +8,8 @@ import type { Includeable, IncludeOptions } from "sequelize";
 
 // data access
 import {
+    DB_INCLUDE_ALIAS_BACKLOGITEM,
+    DB_INCLUDE_ALIAS_BACKLOGITEMPART,
     DB_INCLUDE_ALIAS_BACKLOGITEMPARTS,
     DB_INCLUDE_ALIAS_SPRINT,
     DB_INCLUDE_ALIAS_SPRINTBACKLOGITEMS
@@ -90,5 +92,27 @@ export const buildBacklogItemPartFindOptionsIncludeForNested = (): Includeable[]
             ]
         } as IncludeOptions
     ];
+    return result;
+};
+
+export const buildSprintBacklogItemFindOptionsIncludeForNested = (includeSprint: boolean = false): Includeable[] => {
+    const result: Includeable[] = [
+        {
+            model: BacklogItemPartDataModel,
+            as: DB_INCLUDE_ALIAS_BACKLOGITEMPART,
+            include: [
+                {
+                    model: BacklogItemDataModel,
+                    as: DB_INCLUDE_ALIAS_BACKLOGITEM
+                }
+            ]
+        } as IncludeOptions
+    ];
+    if (includeSprint) {
+        result.push({
+            model: SprintDataModel,
+            as: DB_INCLUDE_ALIAS_SPRINT
+        } as IncludeOptions);
+    }
     return result;
 };
