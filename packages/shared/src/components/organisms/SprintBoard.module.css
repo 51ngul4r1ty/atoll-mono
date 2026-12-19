@@ -170,6 +170,14 @@
     border-radius: 2px;
 }
 
+.storyStatusBlock {
+    background-color: #ffffff;
+    border: 1px solid #d0d7de;
+    border-radius: 2px;
+    flex: 1;
+    min-height: 4.5rem;
+}
+
 .emptyBoard {
     padding: 2rem;
     text-align: center;
