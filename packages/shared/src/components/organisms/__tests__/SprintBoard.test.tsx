@@ -325,6 +325,208 @@ describe("SprintBoard", () => {
         expect(onStoryStatusChange).not.toHaveBeenCalled();
     });
 
+    it("renders numbered bullets outside the backlog item header bar and aligns column headers with a gutter spacer", () => {
+        const story1 = makeBacklogItem({
+            id: "story-1",
+            backlogItemPartId: "part-1",
+            friendlyId: "S-531",
+            status: "Accept",
+            tasks: []
+        });
+        const story2 = makeBacklogItem({
+            id: "story-2",
+            backlogItemPartId: "part-2",
+            friendlyId: "S-530",
+            status: "Testing",
+            tasks: []
+        });
+
+        const { getByTestId } = render(<SprintBoard backlogItems={[story1, story2]} />);
+
+        expect(getByTestId("sprint-column-header-gutter")).toBeTruthy();
+
+        const badge1 = getByTestId("sprint-rank-badge-part-1");
+        const header1 = getByTestId("sprint-backlog-header-part-1");
+        const row1 = getByTestId("sprint-backlog-row-part-1");
+        expect(badge1.textContent).toBe("1");
+        expect(row1.contains(badge1)).toBe(true);
+        expect(header1.contains(badge1)).toBe(false);
+
+        const badge2 = getByTestId("sprint-rank-badge-part-2");
+        const header2 = getByTestId("sprint-backlog-header-part-2");
+        expect(badge2.textContent).toBe("2");
+        expect(header2.contains(badge2)).toBe(false);
+    });
+
+    it("expands items with tasks by default, toggles to a draggable story box when collapsed, and isolates sibling rows", () => {
+        const onStoryStatusChange = jest.fn();
+        const taskedStory1 = makeBacklogItem({
+            id: "story-529",
+            backlogItemPartId: "part-529",
+            friendlyId: "S-529",
+            status: "In Progress",
+            tasks: [
+                {
+                    id: "task-529-1",
+                    backlogItemPartId: "part-529",
+                    friendlyId: "T-529.01",
+                    title: "create toggle",
+                    status: "Released",
+                    hours: 0.25,
+                    startedAt: null,
+                    finishedAt: null,
+                    createdAt: "2026-12-01T00:00:00Z",
+                    updatedAt: "2026-12-01T00:00:00Z"
+                },
+                {
+                    id: "task-529-2",
+                    backlogItemPartId: "part-529",
+                    friendlyId: "T-529.02",
+                    title: "add endpoint",
+                    status: "In Progress",
+                    hours: 1,
+                    startedAt: null,
+                    finishedAt: null,
+                    createdAt: "2026-12-01T00:00:00Z",
+                    updatedAt: "2026-12-01T00:00:00Z"
+                }
+            ]
+        });
+        const singleTaskStory = makeBacklogItem({
+            id: "story-530",
+            backlogItemPartId: "part-530",
+            friendlyId: "S-530",
+            status: "Accept",
+            tasks: [
+                {
+                    id: "task-530-1",
+                    backlogItemPartId: "part-530",
+                    friendlyId: "T-530.01",
+                    title: "single task",
+                    status: "Testing",
+                    hours: 1,
+                    startedAt: null,
+                    finishedAt: null,
+                    createdAt: "2026-12-01T00:00:00Z",
+                    updatedAt: "2026-12-01T00:00:00Z"
+                }
+            ]
+        });
+
+        const { getByTestId, queryByTestId } = render(
+            <SprintBoard
+                backlogItems={[taskedStory1, singleTaskStory]}
+                teamMembers={[{ id: "member-1", displayName: "Alex Dev", initials: "AD", avatarUrl: null }]}
+                onStoryStatusChange={onStoryStatusChange}
+            />
+        );
+
+        const toggle1 = getByTestId("sprint-expand-toggle-part-529") as HTMLButtonElement;
+        const toggle2 = getByTestId("sprint-expand-toggle-part-530") as HTMLButtonElement;
+
+        // Default expanded state with native button semantics and inward arrows + minus icon
+        expect(toggle1.tagName).toBe("BUTTON");
+        expect(toggle1.type).toBe("button");
+        expect(toggle1.getAttribute("aria-expanded")).toBe("true");
+        expect(toggle1.getAttribute("data-state")).toBe("expanded");
+        expect(toggle1.querySelector('[data-icon="minus"]')).toBeTruthy();
+        expect(toggle1.querySelector('[data-icon="plus"]')).toBeNull();
+        const expandedArrows = Array.from(toggle1.querySelectorAll("[data-arrow]")).map((el) => el.getAttribute("data-arrow"));
+        expect(expandedArrows).toEqual(["down", "up"]);
+
+        expect(queryByTestId("sprint-task-T-529.01")).toBeTruthy();
+        expect(queryByTestId("sprint-task-T-529.02")).toBeTruthy();
+        expect(queryByTestId("sprint-story-status-S-529")).toBeNull();
+        expect(queryByTestId("sprint-task-T-530.01")).toBeTruthy();
+
+        // Collapse first story: task cards hidden, story box shown, outward arrows + plus icon
+        fireEvent.click(toggle1);
+        expect(toggle1.getAttribute("aria-expanded")).toBe("false");
+        expect(toggle1.getAttribute("data-state")).toBe("collapsed");
+        expect(toggle1.querySelector('[data-icon="plus"]')).toBeTruthy();
+        expect(toggle1.querySelector('[data-icon="minus"]')).toBeNull();
+        const collapsedArrows = Array.from(toggle1.querySelectorAll("[data-arrow]")).map((el) => el.getAttribute("data-arrow"));
+        expect(collapsedArrows).toEqual(["up", "down"]);
+
+        expect(queryByTestId("sprint-task-T-529.01")).toBeNull();
+        expect(queryByTestId("sprint-task-T-529.02")).toBeNull();
+        const collapsedStoryBox = getByTestId("sprint-story-status-S-529");
+        expect(collapsedStoryBox.getAttribute("draggable")).toBe("true");
+
+        // Sibling single-task story remains expanded
+        expect(toggle2.getAttribute("aria-expanded")).toBe("true");
+        expect(queryByTestId("sprint-task-T-530.01")).toBeTruthy();
+        expect(queryByTestId("sprint-story-status-S-530")).toBeNull();
+
+        // Dragging collapsed story box updates status via onStoryStatusChange (including dragLeave cleanup)
+        fireEvent.dragStart(collapsedStoryBox);
+        const codeReviewCell = getByTestId("sprint-cell-part-529-code_review");
+        fireEvent.dragOver(codeReviewCell);
+        fireEvent.dragLeave(codeReviewCell);
+        const readyToReleaseCell = getByTestId("sprint-cell-part-529-ready_to_release");
+        fireEvent.dragOver(readyToReleaseCell);
+        fireEvent.drop(readyToReleaseCell);
+        expect(onStoryStatusChange).toHaveBeenCalledWith("part-529", BacklogItemStatus.Accepted);
+
+        // Re-expand first story (including keyboard-focusable native button activation)
+        toggle1.focus();
+        expect(document.activeElement).toBe(toggle1);
+        fireEvent.click(toggle1);
+        expect(toggle1.getAttribute("aria-expanded")).toBe("true");
+        expect(queryByTestId("sprint-story-status-S-529")).toBeNull();
+        expect(queryByTestId("sprint-task-T-529.01")).toBeTruthy();
+        expect(queryByTestId("sprint-task-T-529.02")).toBeTruthy();
+    });
+
+    it("renders a non-interactive gray dashed line without arrows or toggle button for taskless items and transitions when tasks change", () => {
+        const tasklessStory = makeBacklogItem({
+            id: "story-531",
+            backlogItemPartId: "part-531",
+            friendlyId: "S-531",
+            status: "Accept",
+            tasks: []
+        });
+
+        const { getByTestId, queryByTestId, rerender } = render(<SprintBoard backlogItems={[tasklessStory]} />);
+
+        expect(queryByTestId("sprint-expand-toggle-part-531")).toBeNull();
+        const disabledLine = getByTestId("sprint-dashed-line-disabled-part-531");
+        expect(disabledLine.getAttribute("aria-hidden")).toBe("true");
+        expect(disabledLine.querySelector("[data-arrow]")).toBeNull();
+        expect(disabledLine.querySelector("[data-icon]")).toBeNull();
+
+        // Clicking the gray dashed line does nothing
+        fireEvent.click(disabledLine);
+        expect(queryByTestId("sprint-story-status-S-531")).toBeTruthy();
+
+        // Adding a task transitions to the active expand/collapse toggle in expanded state
+        const withTask = makeBacklogItem({
+            ...tasklessStory,
+            tasks: [
+                {
+                    id: "task-531-1",
+                    backlogItemPartId: "part-531",
+                    friendlyId: "T-531.01",
+                    title: "new task",
+                    status: "In Progress",
+                    hours: 1,
+                    startedAt: null,
+                    finishedAt: null,
+                    createdAt: "2026-12-01T00:00:00Z",
+                    updatedAt: "2026-12-01T00:00:00Z"
+                }
+            ]
+        });
+        rerender(<SprintBoard backlogItems={[withTask]} />);
+        expect(queryByTestId("sprint-dashed-line-disabled-part-531")).toBeNull();
+        expect(getByTestId("sprint-expand-toggle-part-531").getAttribute("aria-expanded")).toBe("true");
+
+        // Removing tasks transitions back to the disabled gray dashed line
+        rerender(<SprintBoard backlogItems={[tasklessStory]} />);
+        expect(queryByTestId("sprint-expand-toggle-part-531")).toBeNull();
+        expect(getByTestId("sprint-dashed-line-disabled-part-531")).toBeTruthy();
+    });
+
     it("renders StoryIcon/IssueIcon and role phrase in backlog headers and TaskIcon in task card headers", () => {
         const story = makeBacklogItem({
             id: "story-529",

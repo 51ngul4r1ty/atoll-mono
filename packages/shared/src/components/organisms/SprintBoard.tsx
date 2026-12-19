@@ -131,11 +131,23 @@ export const SprintBoard: React.FC<SprintBoardProps> = ({
         backlogItemPartId: string;
         columnKey: string;
     } | null>(null);
+    const [collapsedItemIds, setCollapsedItemIds] = React.useState<Record<string, boolean>>({});
 
     const clearDragState = React.useCallback(() => {
         setDraggingStory(null);
         setDragOverTarget(null);
     }, []);
+
+    const toggleItemExpanded = React.useCallback(
+        (itemKey: string) => {
+            clearDragState();
+            setCollapsedItemIds((prev) => ({
+                ...prev,
+                [itemKey]: !prev[itemKey]
+            }));
+        },
+        [clearDragState]
+    );
 
     const membersById = React.useMemo(() => {
         const map = new Map<string, SprintViewTeamMember>();
@@ -168,163 +180,273 @@ export const SprintBoard: React.FC<SprintBoardProps> = ({
                     <div className={styles.emptyBoard}>No backlog items are planned for this sprint yet.</div>
                 ) : (
                     <>
-                        <div className={styles.columnHeaders}>
-                            {WORKFLOW_COLUMNS.map((col) => {
-                                const isDisabledColumn = draggingStory !== null && col.targetStatus === null;
-                                const headerClassName = isDisabledColumn
-                                    ? `${styles.columnHeader} ${styles.disabledTarget}`
-                                    : styles.columnHeader;
-                                return (
-                                    <div
-                                        key={col.key}
-                                        className={headerClassName}
-                                        data-testid={`sprint-column-header-${col.key}`}
-                                        aria-disabled={isDisabledColumn || undefined}
-                                    >
-                                        {col.label}
-                                    </div>
-                                );
-                            })}
+                        <div className={styles.columnHeadersRow}>
+                            <div className={styles.columnHeaderGutterSpacer} data-testid="sprint-column-header-gutter" aria-hidden="true" />
+                            <div className={styles.columnHeaders}>
+                                {WORKFLOW_COLUMNS.map((col) => {
+                                    const isDisabledColumn = draggingStory !== null && col.targetStatus === null;
+                                    const headerClassName = isDisabledColumn
+                                        ? `${styles.columnHeader} ${styles.disabledTarget}`
+                                        : styles.columnHeader;
+                                    return (
+                                        <div
+                                            key={col.key}
+                                            className={headerClassName}
+                                            data-testid={`sprint-column-header-${col.key}`}
+                                            aria-disabled={isDisabledColumn || undefined}
+                                        >
+                                            {col.label}
+                                        </div>
+                                    );
+                                })}
+                            </div>
                         </div>
                         {backlogItems.map((item, index) => {
                             const itemKey = item.backlogItemPartId || item.id;
+                            const itemLabel = item.friendlyId || item.storyPhrase;
                             const tasks = item.tasks || [];
                             const hasTasks = tasks.length > 0;
-                            const storyColumnKey = !hasTasks ? resolveStoryColumnKey(item.status) : null;
+                            const isExpanded = hasTasks && !collapsedItemIds[itemKey];
+                            const showStoryBox = !hasTasks || !isExpanded;
+                            const storyColumnKey = showStoryBox ? resolveStoryColumnKey(item.status) : null;
                             return (
-                                <div key={itemKey} className={styles.backlogRow} data-testid={`sprint-backlog-row-${itemKey}`}>
-                                    <div className={styles.backlogRowHeader} data-testid={`sprint-backlog-header-${itemKey}`}>
-                                        <div className={styles.backlogRowTitle}>
+                                <div key={itemKey} className={styles.backlogRowContainer} data-testid={`sprint-backlog-row-${itemKey}`}>
+                                    <div className={styles.backlogRowGutter}>
+                                        <div className={styles.rankBadgeWrapper}>
                                             <span className={styles.rankBadge} data-testid={`sprint-rank-badge-${itemKey}`}>
                                                 {index + 1}
                                             </span>
-                                            <span
-                                                className={styles.backlogItemIcon}
-                                                data-testid={`sprint-item-icon-${itemKey}`}
-                                                data-item-type={item.type?.toLowerCase() === "issue" ? "issue" : "story"}
-                                                aria-hidden="true"
+                                        </div>
+                                        {hasTasks ? (
+                                            <button
+                                                type="button"
+                                                className={styles.expandToggleButton}
+                                                data-testid={`sprint-expand-toggle-${itemKey}`}
+                                                data-state={isExpanded ? "expanded" : "collapsed"}
+                                                aria-expanded={isExpanded}
+                                                aria-label={isExpanded ? `Collapse ${itemLabel} tasks` : `Expand ${itemLabel} tasks`}
+                                                onClick={() => toggleItemExpanded(itemKey)}
                                             >
-                                                {item.type?.toLowerCase() === "issue" ? (
-                                                    <IssueIcon invertColors />
-                                                ) : (
-                                                    <StoryIcon invertColors />
-                                                )}
-                                            </span>
-                                            {item.friendlyId ? <span className={styles.friendlyId}>{item.friendlyId}</span> : null}
-                                            <span className={styles.backlogItemTitleText}>
-                                                {item.rolePhrase ? (
-                                                    <span
-                                                        className={styles.rolePhrase}
-                                                        data-testid={`sprint-role-phrase-${itemKey}`}
-                                                    >
-                                                        {`${item.rolePhrase}, `}
-                                                    </span>
-                                                ) : null}
-                                                <span>{formatBacklogItemBody(item)}</span>
+                                                <span className={styles.dashedLineSegment} aria-hidden="true" />
+                                                <span className={styles.expandToggleIcons} aria-hidden="true">
+                                                    {isExpanded ? (
+                                                        <>
+                                                            <svg
+                                                                className={styles.expandToggleArrow}
+                                                                viewBox="0 0 8 6"
+                                                                data-arrow="down"
+                                                            >
+                                                                <polygon points="1,1 7,1 4,5" fill="currentColor" />
+                                                            </svg>
+                                                            <svg
+                                                                className={styles.expandToggleCircle}
+                                                                viewBox="0 0 14 14"
+                                                                data-icon="minus"
+                                                            >
+                                                                <circle cx="7" cy="7" r="6.5" fill="currentColor" />
+                                                                <line
+                                                                    x1="4"
+                                                                    y1="7"
+                                                                    x2="10"
+                                                                    y2="7"
+                                                                    stroke="#ffffff"
+                                                                    strokeWidth="1.75"
+                                                                    strokeLinecap="round"
+                                                                />
+                                                            </svg>
+                                                            <svg
+                                                                className={styles.expandToggleArrow}
+                                                                viewBox="0 0 8 6"
+                                                                data-arrow="up"
+                                                            >
+                                                                <polygon points="1,5 7,5 4,1" fill="currentColor" />
+                                                            </svg>
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            <svg
+                                                                className={styles.expandToggleArrow}
+                                                                viewBox="0 0 8 6"
+                                                                data-arrow="up"
+                                                            >
+                                                                <polygon points="1,5 7,5 4,1" fill="currentColor" />
+                                                            </svg>
+                                                            <svg
+                                                                className={styles.expandToggleCircle}
+                                                                viewBox="0 0 14 14"
+                                                                data-icon="plus"
+                                                            >
+                                                                <circle cx="7" cy="7" r="6.5" fill="currentColor" />
+                                                                <line
+                                                                    x1="4"
+                                                                    y1="7"
+                                                                    x2="10"
+                                                                    y2="7"
+                                                                    stroke="#ffffff"
+                                                                    strokeWidth="1.75"
+                                                                    strokeLinecap="round"
+                                                                />
+                                                                <line
+                                                                    x1="7"
+                                                                    y1="4"
+                                                                    x2="7"
+                                                                    y2="10"
+                                                                    stroke="#ffffff"
+                                                                    strokeWidth="1.75"
+                                                                    strokeLinecap="round"
+                                                                />
+                                                            </svg>
+                                                            <svg
+                                                                className={styles.expandToggleArrow}
+                                                                viewBox="0 0 8 6"
+                                                                data-arrow="down"
+                                                            >
+                                                                <polygon points="1,1 7,1 4,5" fill="currentColor" />
+                                                            </svg>
+                                                        </>
+                                                    )}
+                                                </span>
+                                                <span className={styles.dashedLineSegment} aria-hidden="true" />
+                                            </button>
+                                        ) : (
+                                            <div
+                                                className={styles.disabledDashedLine}
+                                                data-testid={`sprint-dashed-line-disabled-${itemKey}`}
+                                                aria-hidden="true"
+                                            />
+                                        )}
+                                    </div>
+                                    <div className={styles.backlogRow}>
+                                        <div className={styles.backlogRowHeader} data-testid={`sprint-backlog-header-${itemKey}`}>
+                                            <div className={styles.backlogRowTitle}>
+                                                <span
+                                                    className={styles.backlogItemIcon}
+                                                    data-testid={`sprint-item-icon-${itemKey}`}
+                                                    data-item-type={item.type?.toLowerCase() === "issue" ? "issue" : "story"}
+                                                    aria-hidden="true"
+                                                >
+                                                    {item.type?.toLowerCase() === "issue" ? (
+                                                        <IssueIcon invertColors />
+                                                    ) : (
+                                                        <StoryIcon invertColors />
+                                                    )}
+                                                </span>
+                                                {item.friendlyId ? <span className={styles.friendlyId}>{item.friendlyId}</span> : null}
+                                                <span className={styles.backlogItemTitleText}>
+                                                    {item.rolePhrase ? (
+                                                        <span
+                                                            className={styles.rolePhrase}
+                                                            data-testid={`sprint-role-phrase-${itemKey}`}
+                                                        >
+                                                            {`${item.rolePhrase}, `}
+                                                        </span>
+                                                    ) : null}
+                                                    <span>{formatBacklogItemBody(item)}</span>
+                                                </span>
+                                            </div>
+                                            <span className={styles.pointsBadge}>
+                                                {item.estimate !== null && item.estimate !== undefined ? `${item.estimate} POINTS` : ""}
                                             </span>
                                         </div>
-                                        <span className={styles.pointsBadge}>
-                                            {item.estimate !== null && item.estimate !== undefined ? `${item.estimate} POINTS` : ""}
-                                        </span>
-                                    </div>
-                                    <div className={styles.rowColumns}>
-                                        {WORKFLOW_COLUMNS.map((col) => {
-                                            const columnTasks = tasks.filter((task) => resolveColumnKey(task.status) === col.key);
-                                            const showStoryStatusBlock = !hasTasks && storyColumnKey === col.key;
-                                            const isDisabledColumn = draggingStory !== null && col.targetStatus === null;
-                                            const isValidDropTarget =
-                                                draggingStory !== null &&
-                                                col.targetStatus !== null &&
-                                                draggingStory.backlogItemPartId === item.backlogItemPartId;
-                                            const isActiveDropTarget =
-                                                isValidDropTarget &&
-                                                dragOverTarget?.backlogItemPartId === item.backlogItemPartId &&
-                                                dragOverTarget?.columnKey === col.key &&
-                                                col.key !== draggingStory.sourceColumnKey;
-                                            const cellClassName = [
-                                                styles.statusCell,
-                                                isDisabledColumn ? styles.disabledTarget : "",
-                                                isActiveDropTarget ? styles.dropTargetActive : ""
-                                            ]
-                                                .filter(Boolean)
-                                                .join(" ");
-                                            return (
-                                                <div
-                                                    key={col.key}
-                                                    className={cellClassName}
-                                                    data-testid={`sprint-cell-${item.backlogItemPartId}-${col.key}`}
-                                                    aria-disabled={isDisabledColumn || undefined}
-                                                    onDragOver={(e) => {
-                                                        if (!isValidDropTarget) {
-                                                            return;
-                                                        }
-                                                        e.preventDefault();
-                                                        if (e.dataTransfer) {
-                                                            e.dataTransfer.dropEffect = "move";
-                                                        }
-                                                        if (
-                                                            dragOverTarget?.backlogItemPartId !== item.backlogItemPartId ||
-                                                            dragOverTarget?.columnKey !== col.key
-                                                        ) {
-                                                            setDragOverTarget({
-                                                                backlogItemPartId: item.backlogItemPartId,
-                                                                columnKey: col.key
-                                                            });
-                                                        }
-                                                    }}
-                                                    onDragLeave={() => {
-                                                        if (
-                                                            dragOverTarget?.backlogItemPartId === item.backlogItemPartId &&
-                                                            dragOverTarget?.columnKey === col.key
-                                                        ) {
-                                                            setDragOverTarget(null);
-                                                        }
-                                                    }}
-                                                    onDrop={(e) => {
-                                                        e.preventDefault();
-                                                        if (
-                                                            isValidDropTarget &&
-                                                            col.targetStatus !== null &&
-                                                            col.key !== draggingStory.sourceColumnKey
-                                                        ) {
-                                                            onStoryStatusChange?.(item.backlogItemPartId, col.targetStatus);
-                                                        }
-                                                        clearDragState();
-                                                    }}
-                                                >
-                                                    {showStoryStatusBlock ? (
-                                                        <div
-                                                            draggable
-                                                            className={styles.storyStatusBlock}
-                                                            data-testid={`sprint-story-status-${item.friendlyId || item.id}`}
-                                                            onDragStart={(e) => {
-                                                                if (e.dataTransfer) {
-                                                                    e.dataTransfer.effectAllowed = "move";
-                                                                    e.dataTransfer.setData("text/plain", item.backlogItemPartId);
-                                                                }
-                                                                setDraggingStory({
+                                        <div className={styles.rowColumns}>
+                                            {WORKFLOW_COLUMNS.map((col) => {
+                                                const columnTasks = tasks.filter((task) => resolveColumnKey(task.status) === col.key);
+                                                const showStoryStatusBlock = showStoryBox && storyColumnKey === col.key;
+                                                const isDisabledColumn = draggingStory !== null && col.targetStatus === null;
+                                                const isValidDropTarget =
+                                                    draggingStory !== null &&
+                                                    col.targetStatus !== null &&
+                                                    draggingStory.backlogItemPartId === item.backlogItemPartId;
+                                                const isActiveDropTarget =
+                                                    isValidDropTarget &&
+                                                    dragOverTarget?.backlogItemPartId === item.backlogItemPartId &&
+                                                    dragOverTarget?.columnKey === col.key &&
+                                                    col.key !== draggingStory.sourceColumnKey;
+                                                const cellClassName = [
+                                                    styles.statusCell,
+                                                    isDisabledColumn ? styles.disabledTarget : "",
+                                                    isActiveDropTarget ? styles.dropTargetActive : ""
+                                                ]
+                                                    .filter(Boolean)
+                                                    .join(" ");
+                                                return (
+                                                    <div
+                                                        key={col.key}
+                                                        className={cellClassName}
+                                                        data-testid={`sprint-cell-${item.backlogItemPartId}-${col.key}`}
+                                                        aria-disabled={isDisabledColumn || undefined}
+                                                        onDragOver={(e) => {
+                                                            if (!isValidDropTarget) {
+                                                                return;
+                                                            }
+                                                            e.preventDefault();
+                                                            if (e.dataTransfer) {
+                                                                e.dataTransfer.dropEffect = "move";
+                                                            }
+                                                            if (
+                                                                dragOverTarget?.backlogItemPartId !== item.backlogItemPartId ||
+                                                                dragOverTarget?.columnKey !== col.key
+                                                            ) {
+                                                                setDragOverTarget({
                                                                     backlogItemPartId: item.backlogItemPartId,
-                                                                    sourceColumnKey: col.key
+                                                                    columnKey: col.key
                                                                 });
-                                                            }}
-                                                            onDragEnd={clearDragState}
-                                                        />
-                                                    ) : hasTasks ? (
-                                                        columnTasks.map((task) => (
-                                                            <SprintTaskCard
-                                                                key={task.id}
-                                                                task={task}
-                                                                assignee={
-                                                                    task.assignedToUserId
-                                                                        ? membersById.get(task.assignedToUserId) || null
-                                                                        : null
-                                                                }
+                                                            }
+                                                        }}
+                                                        onDragLeave={() => {
+                                                            if (
+                                                                dragOverTarget?.backlogItemPartId === item.backlogItemPartId &&
+                                                                dragOverTarget?.columnKey === col.key
+                                                            ) {
+                                                                setDragOverTarget(null);
+                                                            }
+                                                        }}
+                                                        onDrop={(e) => {
+                                                            e.preventDefault();
+                                                            if (
+                                                                isValidDropTarget &&
+                                                                col.targetStatus !== null &&
+                                                                col.key !== draggingStory.sourceColumnKey
+                                                            ) {
+                                                                onStoryStatusChange?.(item.backlogItemPartId, col.targetStatus);
+                                                            }
+                                                            clearDragState();
+                                                        }}
+                                                    >
+                                                        {showStoryStatusBlock ? (
+                                                            <div
+                                                                draggable
+                                                                className={styles.storyStatusBlock}
+                                                                data-testid={`sprint-story-status-${item.friendlyId || item.id}`}
+                                                                onDragStart={(e) => {
+                                                                    if (e.dataTransfer) {
+                                                                        e.dataTransfer.effectAllowed = "move";
+                                                                        e.dataTransfer.setData("text/plain", item.backlogItemPartId);
+                                                                    }
+                                                                    setDraggingStory({
+                                                                        backlogItemPartId: item.backlogItemPartId,
+                                                                        sourceColumnKey: col.key
+                                                                    });
+                                                                }}
+                                                                onDragEnd={clearDragState}
                                                             />
-                                                        ))
-                                                    ) : null}
-                                                </div>
-                                            );
-                                        })}
+                                                        ) : !showStoryBox ? (
+                                                            columnTasks.map((task) => (
+                                                                <SprintTaskCard
+                                                                    key={task.id}
+                                                                    task={task}
+                                                                    assignee={
+                                                                        task.assignedToUserId
+                                                                            ? membersById.get(task.assignedToUserId) || null
+                                                                            : null
+                                                                    }
+                                                                />
+                                                            ))
+                                                        ) : null}
+                                                    </div>
+                                                );
+                                            })}
+                                        </div>
                                     </div>
                                 </div>
                             );

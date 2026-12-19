@@ -67,11 +67,24 @@
     min-width: 0;
 }
 
+.columnHeadersRow {
+    display: flex;
+    align-items: stretch;
+    gap: 0.4rem;
+    margin-bottom: 0.5rem;
+}
+
+.columnHeaderGutterSpacer {
+    width: 1.75rem;
+    flex-shrink: 0;
+}
+
 .columnHeaders {
+    flex: 1;
+    min-width: 0;
     display: grid;
     grid-template-columns: repeat(7, minmax(140px, 1fr));
     gap: 0.35rem;
-    margin-bottom: 0.5rem;
 }
 
 .columnHeader {
@@ -85,11 +98,99 @@
     text-transform: uppercase;
 }
 
+.backlogRowContainer {
+    display: flex;
+    align-items: stretch;
+    gap: 0.4rem;
+    margin-bottom: 0.75rem;
+}
+
+.backlogRowGutter {
+    width: 1.75rem;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.rankBadgeWrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 1.95rem;
+    flex-shrink: 0;
+}
+
+.expandToggleButton {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: transparent;
+    color: #183654;
+    cursor: pointer;
+}
+
+.expandToggleButton:hover {
+    color: #0e243a;
+}
+
+.expandToggleButton:focus-visible {
+    outline: 2px solid #183654;
+    outline-offset: 1px;
+    border-radius: 2px;
+}
+
+.dashedLineSegment {
+    flex: 1;
+    width: 0;
+    border-left: 2px dashed currentColor;
+    min-height: 0.35rem;
+}
+
+.dashedLineSegment:first-child {
+    flex: 0 0 1.75rem;
+    height: 1.75rem;
+}
+
+.expandToggleIcons {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 2px 0;
+    flex-shrink: 0;
+}
+
+.expandToggleArrow {
+    display: block;
+    width: 12px;
+    height: 9px;
+}
+
+.expandToggleCircle {
+    display: block;
+    width: 14px;
+    height: 14px;
+}
+
+.disabledDashedLine {
+    flex: 1;
+    width: 0;
+    border-left: 2px dashed #9ba7b4;
+    min-height: 1rem;
+}
+
 .backlogRow {
+    flex: 1;
+    min-width: 0;
     background-color: #aeb9c4;
     border-radius: 2px;
     overflow: hidden;
-    margin-bottom: 0.75rem;
 }
 
 .backlogRowHeader {
@@ -170,6 +271,14 @@
     border-radius: 2px;
 }
 
+.taskCard {
+    background-color: #ffffff;
+    border: 1px solid #d0d7de;
+    border-radius: 2px;
+    overflow: hidden;
+    font-size: 0.8rem;
+}
+
 .storyStatusBlock {
     background-color: #ffffff;
     border: 1px solid #d0d7de;
@@ -190,6 +299,22 @@
 .dropTargetActive {
     outline: 2px dashed #183654;
     background-color: rgba(255, 255, 255, 0.32);
+}
+
+.taskCardHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #183654;
+    color: #ffffff;
+    padding: 0.2rem 0.4rem;
+    font-size: 0.7rem;
+    font-weight: 700;
+}
+
+.taskCardBody {
+    padding: 0.35rem 0.4rem;
+    color: #1f2937;
 }
 
 .emptyBoard {
