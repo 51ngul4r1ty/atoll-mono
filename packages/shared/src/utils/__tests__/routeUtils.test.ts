@@ -3,9 +3,10 @@ import "jest";
 
 // code under test
 import * as routeUtils from "../routeUtils";
+import { slugifySprintName } from "../sprintSlugUtils";
 
 // consts/enums
-import { BACKLOGITEM_VIEW_ROUTE } from "../../constants/routes";
+import { BACKLOGITEM_VIEW_ROUTE, PROJECT_SPRINT_VIEW_ROUTE } from "../../constants/routes";
 
 describe("Route Utils", () => {
     describe("routeMatches", () => {
@@ -44,13 +45,22 @@ describe("Route Utils", () => {
         });
     });
     describe("mapToRouteTemplate", () => {
-        // arrange
-        const currentRoute = "/project/atoll/backlog-item/s-137";
-
-        // act
-        const actual = routeUtils.mapToRouteTemplate(currentRoute);
-
-        // assert
-        expect(actual).toBe(BACKLOGITEM_VIEW_ROUTE);
+        it("should map backlog-item URL to BACKLOGITEM_VIEW_ROUTE", () => {
+            const currentRoute = "/project/atoll/backlog-item/s-137";
+            const actual = routeUtils.mapToRouteTemplate(currentRoute);
+            expect(actual).toBe(BACKLOGITEM_VIEW_ROUTE);
+        });
+        it("should map project sprint URL to PROJECT_SPRINT_VIEW_ROUTE", () => {
+            const currentRoute = "/project/halo/sprint/sprint-26";
+            const actual = routeUtils.mapToRouteTemplate(currentRoute);
+            expect(actual).toBe(PROJECT_SPRINT_VIEW_ROUTE);
+        });
+    });
+    describe("slugifySprintName", () => {
+        it("should normalize sprint names to URL slugs", () => {
+            expect(slugifySprintName("Sprint 26")).toBe("sprint-26");
+            expect(slugifySprintName("  Sprint 192  ")).toBe("sprint-192");
+            expect(slugifySprintName(null)).toBe("");
+        });
     });
 });
