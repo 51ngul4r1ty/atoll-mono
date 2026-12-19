@@ -1,5 +1,5 @@
 // interfaces/types
-import { ApiBacklogItem, ApiBacklogItemPart } from "../types/apiModelTypes";
+import { ApiBacklogItem, ApiBacklogItemPart, ApiBacklogItemTask } from "../types/apiModelTypes";
 
 export const cloneApiBacklogItem = (apiItem: ApiBacklogItem): ApiBacklogItem => ({
     acceptanceCriteria: apiItem.acceptanceCriteria,
@@ -39,4 +39,18 @@ export const cloneApiBacklogItemPart = (apiItemPart: ApiBacklogItemPart): ApiBac
     startedAt: apiItemPart.startedAt,
     status: apiItemPart.status,
     updatedAt: apiItemPart.updatedAt
+});
+
+export const cloneApiBacklogItemTask = (apiItemTask: ApiBacklogItemTask): ApiBacklogItemTask => ({
+    backlogitemId: apiItemTask.backlogitemId,
+    createdAt: apiItemTask.createdAt,
+    finishedAt: apiItemTask.finishedAt,
+    friendlyId: apiItemTask.friendlyId,
+    hours: apiItemTask.hours,
+    id: apiItemTask.id,
+    notes: apiItemTask.notes,
+    startedAt: apiItemTask.startedAt,
+    status: apiItemTask.status,
+    title: apiItemTask.title,
+    updatedAt: apiItemTask.updatedAt
 });
