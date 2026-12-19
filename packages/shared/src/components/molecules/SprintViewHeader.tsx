@@ -4,6 +4,9 @@ import * as React from "react";
 // interfaces/types
 import type { SprintResourceItem, SprintViewSummaryItem, SprintViewTeamMember } from "@atoll/api-types";
 
+// utils
+import { buildSprintProgressWindow } from "../../utils/sprintProgressUtils";
+
 // styles
 import styles from "./SprintViewHeader.module.css";
 
@@ -87,6 +90,21 @@ export const SprintViewHeader: React.FC<SprintViewHeaderProps> = ({
 }) => {
     const selectedSummary = sprints.find((item) => item.id === sprint.id);
     const currentSlug = selectedSummary?.slug || sprint.id;
+    const progressWindow = buildSprintProgressWindow(sprints, sprint.id);
+
+    const renderEllipsis = (side: "left" | "right") => (
+        <span
+            className={`${styles.timelineEllipsis} ${
+                side === "left" ? styles.timelineEllipsisLeft : styles.timelineEllipsisRight
+            }`}
+            data-testid={`sprint-timeline-${side}-ellipsis`}
+            aria-hidden="true"
+        >
+            <span className={styles.timelineEllipsisSquare} />
+            <span className={styles.timelineEllipsisSquare} />
+            <span className={styles.timelineEllipsisSquare} />
+        </span>
+    );
 
     return (
         <div className={styles.sprintHeaderBar} data-testid="sprint-view-header">
@@ -129,6 +147,52 @@ export const SprintViewHeader: React.FC<SprintViewHeaderProps> = ({
                     </button>
                 )}
                 <span className={styles.dateRange}>{formatDateRange(sprint.startdate, sprint.finishdate)}</span>
+                {progressWindow.items.length > 0 && (
+                    <div className={styles.timeline} aria-label="Sprint timeline">
+                        {progressWindow.showLeftEllipsis && renderEllipsis("left")}
+                        {progressWindow.items.map((item, idx) => {
+                            const isCurrent = item.positionState === "current";
+                            const dotClassName =
+                                item.positionState === "current"
+                                    ? styles.timelineDotActive
+                                    : item.positionState === "past"
+                                      ? `${styles.timelineDot} ${styles.timelineDotPast}`
+                                      : `${styles.timelineDot} ${styles.timelineDotFuture}`;
+                            const nextItem = progressWindow.items[idx + 1];
+                            const lineClassName =
+                                nextItem && nextItem.positionState === "future"
+                                    ? `${styles.timelineLine} ${styles.timelineLineFuture}`
+                                    : `${styles.timelineLine} ${styles.timelineLinePast}`;
+
+                            return (
+                                <React.Fragment key={item.sprint.id}>
+                                    <button
+                                        type="button"
+                                        className={dotClassName}
+                                        title={item.sprint.name}
+                                        aria-label={item.sprint.name}
+                                        aria-current={isCurrent ? "step" : undefined}
+                                        data-testid={`sprint-timeline-dot-${item.sprint.id}`}
+                                        data-state={item.positionState}
+                                        onClick={() => {
+                                            if (!isCurrent) {
+                                                onSelectSprint(item.sprint.slug);
+                                            }
+                                        }}
+                                    />
+                                    {nextItem && (
+                                        <span
+                                            className={lineClassName}
+                                            data-testid="sprint-timeline-line"
+                                            aria-hidden="true"
+                                        />
+                                    )}
+                                </React.Fragment>
+                            );
+                        })}
+                        {progressWindow.showRightEllipsis && renderEllipsis("right")}
+                    </div>
+                )}
             </div>
             {teamMembers.length > 0 && (
                 <div className={styles.teamRoster} data-testid="sprint-team-roster">
