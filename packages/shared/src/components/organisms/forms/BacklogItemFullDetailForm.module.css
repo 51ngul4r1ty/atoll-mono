@@ -92,16 +92,18 @@
 
 .pageContent {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-column-gap: 0.7rem;
     margin: 0.7rem;
 }
 
 .storyPanel {
+    min-width: 0;
 }
 
 .splitsPanel {
     display: flex;
     flex-direction: column;
     gap: 0.7rem;
+    min-width: 0;
 }

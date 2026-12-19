@@ -152,6 +152,7 @@ describe("ProductPlanningPanel", () => {
                 openedDetailMenuBacklogItemId={null}
                 renderMobile
                 strictMode
+                milestones={[]}
             />
         );
         expect(wrapper.container).toMatchSnapshot();
@@ -174,6 +175,7 @@ describe("ProductPlanningPanel", () => {
                 openedDetailMenuBacklogItemId={null}
                 renderMobile
                 strictMode
+                milestones={[]}
             />
         );
         expect(wrapper.container).toMatchSnapshot();
@@ -195,6 +197,7 @@ describe("ProductPlanningPanel", () => {
                 openedDetailMenuBacklogItemId={null}
                 renderMobile
                 strictMode
+                milestones={[]}
             />
         );
         expect(wrapper.container).toMatchSnapshot();
@@ -216,6 +219,7 @@ describe("ProductPlanningPanel", () => {
                 openedDetailMenuBacklogItemId={null}
                 renderMobile
                 strictMode
+                milestones={[]}
             />
         );
         expect(wrapper.container).toMatchSnapshot();
@@ -239,6 +243,7 @@ describe("ProductPlanningPanel", () => {
                 openedDetailMenuBacklogItemId={null}
                 renderMobile
                 strictMode
+                milestones={[]}
             />
         );
         expect(wrapper.container).toMatchSnapshot();

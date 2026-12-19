@@ -1,0 +1,17 @@
+.form {
+    margin-top: 0.5rem;
+    margin-bottom: 0.25rem;
+    border: 0.0625rem solid var(--normal-light-border-color, #ccc);
+}
+
+.actionButtonPanelContainer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 0.7rem;
+}
+
+.actionButtonPanel {
+    display: grid;
+    grid-template-columns: auto max-content max-content;
+    grid-column-gap: 0.4rem;
+}

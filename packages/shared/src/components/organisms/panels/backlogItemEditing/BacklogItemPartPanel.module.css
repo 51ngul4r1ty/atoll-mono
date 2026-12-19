@@ -74,3 +74,14 @@
 :global(.mobile) .actionButtonContainer {
     width: 100%;
 }
+
+.tasksPanel {
+    margin-top: 0.7rem;
+}
+
+.taskActionPanel {
+    margin-top: 0.5rem;
+    display: flex;
+    flex-direction: row;
+    gap: 0.5rem;
+}
