@@ -9,7 +9,7 @@ import { StatusCodes } from "http-status-codes";
 import { Transaction } from "sequelize";
 
 // libraries
-import type { ApiBacklogItem, ApiBacklogItemPart, ApiSprint } from "@atoll/shared";
+import type { ApiBacklogItem, ApiBacklogItemPart, ApiBacklogItemTask, ApiSprint } from "@atoll/shared";
 
 // utils
 import { fetchBacklogItem } from "../fetchers/backlogItemFetcher";
@@ -27,7 +27,11 @@ import { fetchPartAndSprintInfoForBacklogItem } from "../fetchers/sprintFetcher"
 // interfaces/types
 import type { RestApiErrorResult, RestApiItemResult } from "../../utils/responseBuilder";
 
-export type ApiBacklogItemPartAndSprint = { part: ApiBacklogItemPart; sprint: ApiSprint };
+export type ApiBacklogItemPartAndSprint = {
+    part: ApiBacklogItemPart;
+    sprint: ApiSprint;
+    tasks?: ApiBacklogItemTask[];
+};
 
 export type BacklogItemWithSprintAllocationInfoExtra = {
     inProductBacklog: boolean;
@@ -65,6 +69,7 @@ export const fetchBacklogItemWithSprintAllocationInfo = async (
         } else {
             const backlogItemParts = sprintsResult.data.items.map((item) => item.backlogItemPart);
             const sprints = sprintsResult.data.items.map((item) => item.sprint ?? null);
+            const backlogItemTasks = sprintsResult.data.items.map((item) => item.backlogItemTasks ?? []);
             const backlogItemPartsAndSprints: ApiBacklogItemPartAndSprint[] = [];
             if (sprints.length !== backlogItemParts.length) {
                 return buildInternalServerErrorResponse(
@@ -73,7 +78,11 @@ export const fetchBacklogItemWithSprintAllocationInfo = async (
                 );
             }
             sprints.forEach((sprint, index) => {
-                backlogItemPartsAndSprints.push({ sprint, part: backlogItemParts[index] });
+                backlogItemPartsAndSprints.push({
+                    sprint,
+                    part: backlogItemParts[index],
+                    tasks: backlogItemTasks[index]
+                });
             });
             backlogItemPartsAndSprints.sort((a, b) => a.part.partIndex - b.part.partIndex);
             const sprintIds = backlogItemPartsAndSprints.reduce((result, item) => {
