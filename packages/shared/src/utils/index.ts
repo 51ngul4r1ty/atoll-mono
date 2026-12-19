@@ -13,6 +13,7 @@ export * from "./formatter";
 export * from "./linkedList";
 export * from "./logger";
 export * from "./osUtils";
+export * from "./sprintSlugUtils";
 export * from "./sprintStatusHelper";
 export * from "./themeHelper";
 export * from "./urlUtils";
