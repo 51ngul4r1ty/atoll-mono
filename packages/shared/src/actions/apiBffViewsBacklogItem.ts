@@ -18,11 +18,12 @@ import type { NoDataApiAction, ApiActionMetaDataRequestMeta } from "../middlewar
 import { buildActionTypes } from "./utils/apiActionUtils";
 
 // interfaces/types
-import type { ApiBacklogItem, ApiBacklogItemPart, ApiSprint } from "../types/apiModelTypes";
+import type { ApiBacklogItem, ApiBacklogItemPart, ApiBacklogItemTask, ApiSprint } from "../types/apiModelTypes";
 
 export type ApiBacklogItemPartAndSprint = {
     part: ApiBacklogItemPart;
     sprint: ApiSprint;
+    tasks?: ApiBacklogItemTask[];
 };
 
 export interface ApiGetBffViewsBacklogItemResponsePayload {
