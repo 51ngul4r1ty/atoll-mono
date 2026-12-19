@@ -9,12 +9,14 @@ import { DateOnly } from "../../types/dateTypes";
 
 // consts/enums
 import { Source } from "../enums";
+import * as ActionTypes from "../../actions/actionTypes";
+import { BacklogItemStatus } from "../../types/backlogItemEnums";
 
 // interfaces/types
 import type { SprintsState } from "../sprints/sprintsReducer";
 
 // consts/enums
-import { sprintsReducerInitialState } from "../sprints/sprintsReducer";
+import { sprintsReducer, sprintsReducerInitialState } from "../sprints/sprintsReducer";
 
 // code under test
 import { rebuildAllItems } from "../sprints/sprintsReducerHelper";
@@ -67,6 +69,103 @@ describe("Sprints Reducer", () => {
                 const expectedSprint2 = { ...buildSprint2(), source: Source.Added };
                 expect(sprintsState.allItems).toStrictEqual([expectedSprint1, expectedSprint2]);
             }
+        });
+    });
+
+    describe("sprintView story status optimistic update and rollback", () => {
+        const stateWithSprintView: SprintsState = {
+            ...sprintsReducerInitialState,
+            sprintView: {
+                loading: false,
+                error: null,
+                statusUpdateError: null,
+                previousStatusByPartId: {},
+                focusedMemberId: null,
+                data: {
+                    project: { id: "proj-1", name: "Halo" },
+                    sprint: null,
+                    sprints: [],
+                    emptyReason: null,
+                    sprintBacklogItems: [
+                        {
+                            id: "story-1",
+                            backlogItemPartId: "part-1",
+                            friendlyId: "S-1",
+                            type: "story",
+                            rolePhrase: "As a user",
+                            storyPhrase: "drag story",
+                            reasonPhrase: "to update status",
+                            estimate: 3,
+                            displayindex: 0,
+                            status: "N",
+                            tasks: []
+                        }
+                    ]
+                }
+            }
+        };
+
+        it("optimistically updates story status on request and clears previous status on success", () => {
+            const afterRequest = sprintsReducer(stateWithSprintView, {
+                type: ActionTypes.API_PATCH_BACKLOG_ITEM_REQUEST,
+                meta: {
+                    actionParams: {
+                        sprintId: "sprint-1",
+                        backlogItemPartId: "part-1",
+                        status: BacklogItemStatus.InProgress
+                    }
+                }
+            } as any);
+
+            expect(afterRequest.sprintView.data?.sprintBacklogItems[0].status).toBe("P");
+            expect(afterRequest.sprintView.previousStatusByPartId["part-1"]).toBe("N");
+            expect(afterRequest.sprintView.statusUpdateError).toBeNull();
+
+            const afterSuccess = sprintsReducer(afterRequest, {
+                type: ActionTypes.API_PATCH_BACKLOG_ITEM_SUCCESS,
+                meta: {
+                    actionParams: {
+                        sprintId: "sprint-1",
+                        backlogItemPartId: "part-1",
+                        status: BacklogItemStatus.InProgress
+                    }
+                }
+            } as any);
+
+            expect(afterSuccess.sprintView.data?.sprintBacklogItems[0].status).toBe("P");
+            expect(afterSuccess.sprintView.previousStatusByPartId["part-1"]).toBeUndefined();
+            expect(afterSuccess.sprintView.statusUpdateError).toBeNull();
+        });
+
+        it("reverts story status and sets statusUpdateError on failure", () => {
+            const afterRequest = sprintsReducer(stateWithSprintView, {
+                type: ActionTypes.API_PATCH_BACKLOG_ITEM_REQUEST,
+                meta: {
+                    actionParams: {
+                        sprintId: "sprint-1",
+                        backlogItemPartId: "part-1",
+                        status: BacklogItemStatus.Done
+                    }
+                }
+            } as any);
+
+            expect(afterRequest.sprintView.data?.sprintBacklogItems[0].status).toBe("D");
+
+            const afterFailure = sprintsReducer(afterRequest, {
+                type: ActionTypes.API_PATCH_BACKLOG_ITEM_FAILURE,
+                payload: { message: "Network error" },
+                meta: {
+                    actionParams: {
+                        sprintId: "sprint-1",
+                        backlogItemPartId: "part-1",
+                        status: BacklogItemStatus.Done
+                    }
+                }
+            } as any);
+
+            expect(afterFailure.sprintView.data?.sprintBacklogItems[0].status).toBe("N");
+            expect(afterFailure.sprintView.previousStatusByPartId["part-1"]).toBeUndefined();
+            expect(afterFailure.sprintView.statusUpdateError).toBe("Network error");
         });
     });
 });

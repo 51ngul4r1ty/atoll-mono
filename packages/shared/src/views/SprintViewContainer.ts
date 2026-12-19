@@ -9,7 +9,11 @@ import { StateTree } from "../reducers/rootReducer";
 
 // actions
 import { apiBffViewsDefaultSprint, apiBffViewsSprint } from "../actions/apiBffViewsSprint";
+import { apiSprintBacklogItemSetStatus } from "../actions/apiSprintBacklog";
 import { toggleSprintStandupFocus } from "../actions/sprintActions";
+
+// consts/enums
+import { BacklogItemStatus } from "../types/backlogItemEnums";
 
 // selectors
 import { getSprintViewState } from "../selectors/sprintSelectors";
@@ -37,6 +41,7 @@ const mapStateToProps = (state: StateTree, ownProps: SprintViewContainerOwnProps
         sprintDisplayId: ownProps.match?.params?.sprintDisplayId || null,
         loading: sprintViewState?.loading || false,
         error: sprintViewState?.error || null,
+        statusUpdateError: sprintViewState?.statusUpdateError || null,
         sprintViewData: sprintViewState?.data || null,
         focusedMemberId: sprintViewState?.focusedMemberId || null
     };
@@ -55,6 +60,9 @@ const mapDispatchToProps = (dispatch: Dispatch): SprintViewDispatchProps => {
         },
         onToggleStandupFocus: (memberId: string) => {
             dispatch(toggleSprintStandupFocus(memberId));
+        },
+        onUpdateStoryStatus: (sprintId: string, backlogItemPartId: string, status: BacklogItemStatus) => {
+            dispatch(apiSprintBacklogItemSetStatus(sprintId, backlogItemPartId, status));
         }
     };
 };
