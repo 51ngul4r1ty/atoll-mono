@@ -40,6 +40,102 @@
     color: var(--normal-pen-disabled-color, #5c6670);
 }
 
+.timeline {
+    display: flex;
+    align-items: center;
+}
+
+.timelineEllipsis {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+}
+
+.timelineEllipsisLeft {
+    margin-right: 4px;
+}
+
+.timelineEllipsisRight {
+    margin-left: 4px;
+}
+
+.timelineEllipsisSquare {
+    width: 3px;
+    height: 3px;
+    background-color: var(--sprint-progress-past-color, #8492a6);
+    display: inline-block;
+}
+
+.timelineDot {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.12s ease;
+}
+
+.timelineDot:hover,
+.timelineDot:focus-visible {
+    transform: scale(1.15);
+    outline: 2px solid var(--sprint-progress-current-color, #0f2942);
+    outline-offset: 2px;
+}
+
+.timelineDotPast {
+    background-color: var(--sprint-progress-past-color, #8492a6);
+}
+
+.timelineDotFuture {
+    background-color: var(--sprint-progress-future-color, #dce2e8);
+}
+
+.timelineDotActive {
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border-radius: 50%;
+    border: 2px solid var(--sprint-progress-current-color, #0f2942);
+    background-color: var(--sprint-progress-current-gap-color, #ffffff);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: default;
+    flex-shrink: 0;
+}
+
+.timelineDotActive::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--sprint-progress-current-color, #0f2942);
+    display: block;
+}
+
+.timelineDotActive:focus-visible {
+    outline: 2px solid var(--sprint-progress-current-color, #0f2942);
+    outline-offset: 2px;
+}
+
+.timelineLine {
+    width: 11px;
+    height: 2px;
+    margin: 0 2px;
+    display: inline-block;
+    flex-shrink: 0;
+}
+
+.timelineLinePast {
+    background-color: var(--sprint-progress-past-color, #8492a6);
+}
+
+.timelineLineFuture {
+    background-color: var(--sprint-progress-future-color, #dce2e8);
+}
+
 .teamRoster {
     display: flex;
     align-items: center;
