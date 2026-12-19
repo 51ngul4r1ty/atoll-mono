@@ -17,11 +17,17 @@ export const mapBacklogItemStatusToApi = (
         case BacklogItemStatus.Done: {
             return "D";
         }
+        case BacklogItemStatus.CodeReviewed: {
+            return "C";
+        }
         case BacklogItemStatus.Accepted: {
             return "A";
         }
         case BacklogItemStatus.Released: {
             return "R";
+        }
+        case BacklogItemStatus.Tested: {
+            return "T";
         }
         case null: {
             return null;
@@ -47,6 +53,12 @@ export const mapApiStatusToBacklogItem = (status: string | null): BacklogItemSta
         }
         case "D": {
             return BacklogItemStatus.Done;
+        }
+        case "C": {
+            return BacklogItemStatus.CodeReviewed;
+        }
+        case "T": {
+            return BacklogItemStatus.Tested;
         }
         case "A": {
             return BacklogItemStatus.Accepted;

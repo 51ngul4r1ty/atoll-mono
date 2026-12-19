@@ -3,6 +3,7 @@ import * as React from "react";
 
 // interfaces/types
 import type { SprintViewBacklogItem, SprintViewTeamMember, SprintViewTriageItem } from "@atoll/api-types";
+import type { ApiBacklogItemStatus } from "../../types/apiModelTypes";
 import { BacklogItemStatus } from "../../types/backlogItemEnums";
 
 // components
@@ -22,7 +23,9 @@ export interface SprintBoardProps {
 
 type WorkflowColumnKey = "not_started" | "in_progress" | "code_review" | "testing" | "accept" | "ready_to_release" | "released";
 
-const API_STATUS_TO_COLUMN_KEY: Record<string, WorkflowColumnKey> = {
+type LowercaseApiStatus = Lowercase<ApiBacklogItemStatus>;
+
+const API_STATUS_TO_COLUMN_KEY: Record<LowercaseApiStatus, WorkflowColumnKey> = {
     n: "not_started",
     p: "in_progress",
     d: "code_review",
@@ -63,14 +66,14 @@ const WORKFLOW_COLUMNS: Array<{
         label: "Testing",
         matches: ["t", "testing", "qa"],
         storyMatches: ["c", "code reviewed", "code_reviewed", "reviewed", "testing", "qa"],
-        targetStatus: null
+        targetStatus: BacklogItemStatus.CodeReviewed
     },
     {
         key: "accept",
         label: "Accept",
         matches: ["a", "accept", "accepted"],
         storyMatches: ["t", "tested", "accept"],
-        targetStatus: null
+        targetStatus: BacklogItemStatus.Tested
     },
     {
         key: "ready_to_release",
@@ -104,7 +107,7 @@ export const resolveStoryColumnKey = (status: string | null | undefined): Workfl
         return null;
     }
     if (Object.prototype.hasOwnProperty.call(API_STATUS_TO_COLUMN_KEY, normalized)) {
-        return API_STATUS_TO_COLUMN_KEY[normalized];
+        return API_STATUS_TO_COLUMN_KEY[normalized as LowercaseApiStatus];
     }
     const matched = WORKFLOW_COLUMNS.find((col) => (col.storyMatches ?? col.matches).includes(normalized));
     return matched ? matched.key : null;
@@ -352,100 +355,100 @@ export const SprintBoard: React.FC<SprintBoardProps> = ({
                                             {WORKFLOW_COLUMNS.map((col) => {
                                                 const columnTasks = tasks.filter((task) => resolveColumnKey(task.status) === col.key);
                                                 const showStoryStatusBlock = showStoryBox && storyColumnKey === col.key;
-                                                const isDisabledColumn = draggingStory !== null && col.targetStatus === null;
-                                                const isValidDropTarget =
-                                                    draggingStory !== null &&
-                                                    col.targetStatus !== null &&
-                                                    draggingStory.backlogItemPartId === item.backlogItemPartId;
-                                                const isActiveDropTarget =
-                                                    isValidDropTarget &&
-                                                    dragOverTarget?.backlogItemPartId === item.backlogItemPartId &&
-                                                    dragOverTarget?.columnKey === col.key &&
-                                                    col.key !== draggingStory.sourceColumnKey;
-                                                const cellClassName = [
-                                                    styles.statusCell,
-                                                    isDisabledColumn ? styles.disabledTarget : "",
-                                                    isActiveDropTarget ? styles.dropTargetActive : ""
-                                                ]
-                                                    .filter(Boolean)
-                                                    .join(" ");
-                                                return (
-                                                    <div
-                                                        key={col.key}
-                                                        className={cellClassName}
-                                                        data-testid={`sprint-cell-${item.backlogItemPartId}-${col.key}`}
-                                                        aria-disabled={isDisabledColumn || undefined}
-                                                        onDragOver={(e) => {
-                                                            if (!isValidDropTarget) {
-                                                                return;
-                                                            }
-                                                            e.preventDefault();
-                                                            if (e.dataTransfer) {
-                                                                e.dataTransfer.dropEffect = "move";
-                                                            }
-                                                            if (
-                                                                dragOverTarget?.backlogItemPartId !== item.backlogItemPartId ||
-                                                                dragOverTarget?.columnKey !== col.key
-                                                            ) {
-                                                                setDragOverTarget({
+                                            const isDisabledColumn = draggingStory !== null && col.targetStatus === null;
+                                            const isValidDropTarget =
+                                                draggingStory !== null &&
+                                                col.targetStatus !== null &&
+                                                draggingStory.backlogItemPartId === item.backlogItemPartId;
+                                            const isActiveDropTarget =
+                                                isValidDropTarget &&
+                                                dragOverTarget?.backlogItemPartId === item.backlogItemPartId &&
+                                                dragOverTarget?.columnKey === col.key &&
+                                                col.key !== draggingStory.sourceColumnKey;
+                                            const cellClassName = [
+                                                styles.statusCell,
+                                                isDisabledColumn ? styles.disabledTarget : "",
+                                                isActiveDropTarget ? styles.dropTargetActive : ""
+                                            ]
+                                                .filter(Boolean)
+                                                .join(" ");
+                                            return (
+                                                <div
+                                                    key={col.key}
+                                                    className={cellClassName}
+                                                    data-testid={`sprint-cell-${item.backlogItemPartId}-${col.key}`}
+                                                    aria-disabled={isDisabledColumn || undefined}
+                                                    onDragOver={(e) => {
+                                                        if (!isValidDropTarget) {
+                                                            return;
+                                                        }
+                                                        e.preventDefault();
+                                                        if (e.dataTransfer) {
+                                                            e.dataTransfer.dropEffect = "move";
+                                                        }
+                                                        if (
+                                                            dragOverTarget?.backlogItemPartId !== item.backlogItemPartId ||
+                                                            dragOverTarget?.columnKey !== col.key
+                                                        ) {
+                                                            setDragOverTarget({
+                                                                backlogItemPartId: item.backlogItemPartId,
+                                                                columnKey: col.key
+                                                            });
+                                                        }
+                                                    }}
+                                                    onDragLeave={() => {
+                                                        if (
+                                                            dragOverTarget?.backlogItemPartId === item.backlogItemPartId &&
+                                                            dragOverTarget?.columnKey === col.key
+                                                        ) {
+                                                            setDragOverTarget(null);
+                                                        }
+                                                    }}
+                                                    onDrop={(e) => {
+                                                        e.preventDefault();
+                                                        if (
+                                                            isValidDropTarget &&
+                                                            col.targetStatus !== null &&
+                                                            col.key !== draggingStory.sourceColumnKey
+                                                        ) {
+                                                            onStoryStatusChange?.(item.backlogItemPartId, col.targetStatus);
+                                                        }
+                                                        clearDragState();
+                                                    }}
+                                                >
+                                                    {showStoryStatusBlock ? (
+                                                        <div
+                                                            draggable
+                                                            className={styles.storyStatusBlock}
+                                                            data-testid={`sprint-story-status-${item.friendlyId || item.id}`}
+                                                            onDragStart={(e) => {
+                                                                if (e.dataTransfer) {
+                                                                    e.dataTransfer.effectAllowed = "move";
+                                                                    e.dataTransfer.setData("text/plain", item.backlogItemPartId);
+                                                                }
+                                                                setDraggingStory({
                                                                     backlogItemPartId: item.backlogItemPartId,
-                                                                    columnKey: col.key
+                                                                    sourceColumnKey: col.key
                                                                 });
-                                                            }
-                                                        }}
-                                                        onDragLeave={() => {
-                                                            if (
-                                                                dragOverTarget?.backlogItemPartId === item.backlogItemPartId &&
-                                                                dragOverTarget?.columnKey === col.key
-                                                            ) {
-                                                                setDragOverTarget(null);
-                                                            }
-                                                        }}
-                                                        onDrop={(e) => {
-                                                            e.preventDefault();
-                                                            if (
-                                                                isValidDropTarget &&
-                                                                col.targetStatus !== null &&
-                                                                col.key !== draggingStory.sourceColumnKey
-                                                            ) {
-                                                                onStoryStatusChange?.(item.backlogItemPartId, col.targetStatus);
-                                                            }
-                                                            clearDragState();
-                                                        }}
-                                                    >
-                                                        {showStoryStatusBlock ? (
-                                                            <div
-                                                                draggable
-                                                                className={styles.storyStatusBlock}
-                                                                data-testid={`sprint-story-status-${item.friendlyId || item.id}`}
-                                                                onDragStart={(e) => {
-                                                                    if (e.dataTransfer) {
-                                                                        e.dataTransfer.effectAllowed = "move";
-                                                                        e.dataTransfer.setData("text/plain", item.backlogItemPartId);
-                                                                    }
-                                                                    setDraggingStory({
-                                                                        backlogItemPartId: item.backlogItemPartId,
-                                                                        sourceColumnKey: col.key
-                                                                    });
-                                                                }}
-                                                                onDragEnd={clearDragState}
+                                                            }}
+                                                            onDragEnd={clearDragState}
+                                                        />
+                                                    ) : !showStoryBox ? (
+                                                        columnTasks.map((task) => (
+                                                            <SprintTaskCard
+                                                                key={task.id}
+                                                                task={task}
+                                                                assignee={
+                                                                    task.assignedToUserId
+                                                                        ? membersById.get(task.assignedToUserId) || null
+                                                                        : null
+                                                                }
                                                             />
-                                                        ) : !showStoryBox ? (
-                                                            columnTasks.map((task) => (
-                                                                <SprintTaskCard
-                                                                    key={task.id}
-                                                                    task={task}
-                                                                    assignee={
-                                                                        task.assignedToUserId
-                                                                            ? membersById.get(task.assignedToUserId) || null
-                                                                            : null
-                                                                    }
-                                                                />
-                                                            ))
-                                                        ) : null}
-                                                    </div>
-                                                );
-                                            })}
+                                                        ))
+                                                    ) : null}
+                                                </div>
+                                            );
+                                        })}
                                         </div>
                                     </div>
                                 </div>

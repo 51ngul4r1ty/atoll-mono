@@ -21,12 +21,14 @@ import {
     changeSprintPlanningArchivedFilter,
     moveSelectedBacklogItemsToSprintUsingApi,
     sprintBacklogItemAcceptedClick,
+    sprintBacklogItemCodeReviewedClick,
     sprintBacklogItemDetailClick,
     sprintBacklogItemDoneClick,
     sprintBacklogItemIdClick,
     sprintBacklogItemInProgressClick,
     sprintBacklogItemNotStartedClick,
     sprintBacklogItemReleasedClick,
+    sprintBacklogItemTestedClick,
     sprintMoveItemToBacklogClick,
     sprintSplitBacklogItemClick
 } from "../actions/sprintBacklogActions";
@@ -115,12 +117,16 @@ const mapDispatchToProps = (dispatch: Dispatch): PlanViewDispatchProps => {
             dispatch(sprintBacklogItemAcceptedClick(sprintId, backlogItemId)),
         onBacklogItemDoneClick: (sprintId: string, backlogItemId: string) =>
             dispatch(sprintBacklogItemDoneClick(sprintId, backlogItemId)),
+        onBacklogItemCodeReviewedClick: (sprintId: string, backlogItemId: string) =>
+            dispatch(sprintBacklogItemCodeReviewedClick(sprintId, backlogItemId)),
         onBacklogItemInProgressClick: (sprintId: string, backlogItemId: string) =>
             dispatch(sprintBacklogItemInProgressClick(sprintId, backlogItemId)),
         onBacklogItemNotStartedClick: (sprintId: string, backlogItemId: string) =>
             dispatch(sprintBacklogItemNotStartedClick(sprintId, backlogItemId)),
         onBacklogItemReleasedClick: (sprintId: string, backlogItemId: string) =>
-            dispatch(sprintBacklogItemReleasedClick(sprintId, backlogItemId))
+            dispatch(sprintBacklogItemReleasedClick(sprintId, backlogItemId)),
+        onBacklogItemTestedClick: (sprintId: string, backlogItemId: string) =>
+            dispatch(sprintBacklogItemTestedClick(sprintId, backlogItemId))
     };
 };
 

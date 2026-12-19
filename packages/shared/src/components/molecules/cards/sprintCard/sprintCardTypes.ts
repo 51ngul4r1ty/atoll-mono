@@ -55,10 +55,12 @@ export interface SprintCardDispatchProps {
     onBacklogItemAcceptedClick: { (id: string): void };
     onBacklogItemDetailClick: { (id: string): void };
     onBacklogItemDoneClick: { (id: string): void };
+    onBacklogItemCodeReviewedClick: { (id: string): void };
     onBacklogItemIdClick: { (id: string): void };
     onBacklogItemInProgressClick: { (id: string): void };
     onBacklogItemNotStartedClick: { (id: string): void };
     onBacklogItemReleasedClick: { (id: string): void };
+    onBacklogItemTestedClick: { (id: string): void };
     onExpandCollapse: { (id: string, expand: boolean): void };
     onMoveItemToBacklogClick: { (id: string): void };
     onSplitBacklogItemClick: { (id: string): void };

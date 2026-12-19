@@ -39,6 +39,26 @@ describe("Status Mappers", () => {
             // assert
             expect(actual).toBe("D");
         });
+        it("should map CodeReviewed status to C", () => {
+            // arrange
+            const status = BacklogItemStatus.CodeReviewed;
+
+            // act
+            const actual = statusMappers.mapBacklogItemStatusToApi(status);
+
+            // assert
+            expect(actual).toBe("C");
+        });
+        it("should map Tested status to T", () => {
+            // arrange
+            const status = BacklogItemStatus.Tested;
+
+            // act
+            const actual = statusMappers.mapBacklogItemStatusToApi(status);
+
+            // assert
+            expect(actual).toBe("T");
+        });
         it("should map Accepted status to A", () => {
             // arrange
             const status = BacklogItemStatus.Accepted;

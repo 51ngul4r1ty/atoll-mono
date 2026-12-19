@@ -23,6 +23,8 @@ export * from "./StatusAcceptedIcon";
 export * from "./StatusDoneIcon";
 export * from "./StatusInProgressIcon";
 export * from "./StatusNotStartedIcon";
+export * from "./StatusCodeReviewedIcon";
+export * from "./StatusTestedIcon";
 export * from "./StatusReleasedIcon";
 export * from "./StoryIcon";
 export * from "./TaskIcon";

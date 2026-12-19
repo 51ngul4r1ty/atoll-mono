@@ -70,3 +70,4 @@ interface Window {
 }
 
 declare module "express-manifest-helpers";
+declare module "@testing-library/react";

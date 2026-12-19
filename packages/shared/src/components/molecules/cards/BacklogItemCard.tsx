@@ -11,7 +11,14 @@ import { DragIcon } from "../../atoms/icons/DragIcon";
 import { IssueIcon } from "../../atoms/icons/IssueIcon";
 import { ItemDetailButton } from "../buttons/ItemDetailButton";
 import { Pill } from "../../atoms/info/Pill";
-import { StatusAcceptedIcon, StatusDoneIcon, StatusInProgressIcon, StatusReleasedIcon } from "../../atoms/icons";
+import {
+    StatusAcceptedIcon,
+    StatusCodeReviewedIcon,
+    StatusTestedIcon,
+    StatusDoneIcon,
+    StatusInProgressIcon,
+    StatusReleasedIcon
+} from "../../atoms/icons";
 import { StoryIcon } from "../../atoms/icons/StoryIcon";
 import { TaskIcon } from "../../atoms/icons/TaskIcon";
 
@@ -217,6 +224,18 @@ export const InnerBacklogItemCard: React.FC<InnerBacklogItemCardProps> = (props)
             statusIcon = <StatusDoneIcon />;
             hoverText = "done";
             ariaLabel = "work item meets definition of done";
+            break;
+        }
+        case BacklogItemStatus.CodeReviewed: {
+            statusIcon = <StatusCodeReviewedIcon />;
+            hoverText = "code reviewed";
+            ariaLabel = "work item has been code reviewed";
+            break;
+        }
+        case BacklogItemStatus.Tested: {
+            statusIcon = <StatusTestedIcon />;
+            hoverText = "tested";
+            ariaLabel = "work item has been tested";
             break;
         }
         case BacklogItemStatus.Accepted: {

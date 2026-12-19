@@ -71,10 +71,12 @@ export interface PlanViewDispatchProps {
     onArchivedFilterChange: { (checked: boolean): void };
     onBacklogItemAcceptedClick: { (sprintId: string, backlogItemId: string): void };
     onBacklogItemDoneClick: { (sprintId: string, backlogItemId: string): void };
+    onBacklogItemCodeReviewedClick: { (sprintId: string, backlogItemId: string): void };
     onBacklogItemIdClick: { (sprintId: string, backlogItemId: string): void };
     onBacklogItemInProgressClick: { (sprintId: string, backlogItemId: string): void };
     onBacklogItemNotStartedClick: { (sprintId: string, backlogItemId: string): void };
     onBacklogItemReleasedClick: { (sprintId: string, backlogItemId: string): void };
+    onBacklogItemTestedClick: { (sprintId: string, backlogItemId: string): void };
     onExpandCollapse: { (sprintId: string, expand: boolean): void };
     onItemDetailClick: { (sprintId: string, backlogItemId: string, strictMode: boolean): void };
     onLoaded: { (initAction: Action): void };
@@ -165,6 +167,11 @@ export class PlanView extends React.Component<PlanViewProps, {}> {
                             this.props.onBacklogItemDoneClick(sprintId, backlogItemId);
                         }
                     }}
+                    onBacklogItemCodeReviewedClick={(sprintId: string, backlogItemId: string) => {
+                        if (this.props.onBacklogItemCodeReviewedClick) {
+                            this.props.onBacklogItemCodeReviewedClick(sprintId, backlogItemId);
+                        }
+                    }}
                     onBacklogItemInProgressClick={(sprintId: string, backlogItemId: string) => {
                         if (this.props.onBacklogItemInProgressClick) {
                             this.props.onBacklogItemInProgressClick(sprintId, backlogItemId);
@@ -178,6 +185,11 @@ export class PlanView extends React.Component<PlanViewProps, {}> {
                     onBacklogItemReleasedClick={(sprintId: string, backlogItemId: string) => {
                         if (this.props.onBacklogItemReleasedClick) {
                             this.props.onBacklogItemReleasedClick(sprintId, backlogItemId);
+                        }
+                    }}
+                    onBacklogItemTestedClick={(sprintId: string, backlogItemId: string) => {
+                        if (this.props.onBacklogItemTestedClick) {
+                            this.props.onBacklogItemTestedClick(sprintId, backlogItemId);
                         }
                     }}
                     onDetailClick={(sprintId: string, backlogItemId: string) => {

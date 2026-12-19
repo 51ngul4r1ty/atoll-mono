@@ -9,7 +9,9 @@ import { BacklogItemAcceptedButton } from "../buttons/BacklogItemAcceptedButton"
 import { BacklogItemDoneButton } from "../buttons/BacklogItemDoneButton";
 import { BacklogItemInProgressButton } from "../buttons/BacklogItemInProgressButton";
 import { BacklogItemNotStartedButton } from "../buttons/BacklogItemNotStartedButton";
+import { BacklogItemCodeReviewedButton } from "../buttons/BacklogItemCodeReviewedButton";
 import { BacklogItemReleasedButton } from "../buttons/BacklogItemReleasedButton";
+import { BacklogItemTestedButton } from "../buttons/BacklogItemTestedButton";
 import { MoveToBacklogButton } from "../buttons/MoveToBacklogButton";
 import { SplitToNextSprintButton } from "../buttons/SplitToNextSprintButton";
 
@@ -29,9 +31,11 @@ export interface SprintBacklogItemMenuDispatchProps {
     onSplitBacklogItemClick?: { (): void };
     onBacklogItemAcceptedClick?: { (): void };
     onBacklogItemDoneClick?: { (): void };
+    onBacklogItemCodeReviewedClick?: { (): void };
     onBacklogItemInProgressClick?: { (): void };
     onBacklogItemNotStartedClick?: { (): void };
     onBacklogItemReleasedClick?: { (): void };
+    onBacklogItemTestedClick?: { (): void };
 }
 
 export type SprintBacklogItemMenuProps = SprintBacklogItemMenuStateProps & SprintBacklogItemMenuDispatchProps;
@@ -73,6 +77,24 @@ export const InnerSprintBacklogItemMenu: React.FC<InnerSprintBacklogItemMenuProp
                 onClick={() => {
                     if (props.onBacklogItemDoneClick) {
                         props.onBacklogItemDoneClick();
+                    }
+                }}
+            />
+            <BacklogItemCodeReviewedButton
+                disabled={menuDisabled}
+                suppressSpacing
+                onClick={() => {
+                    if (props.onBacklogItemCodeReviewedClick) {
+                        props.onBacklogItemCodeReviewedClick();
+                    }
+                }}
+            />
+            <BacklogItemTestedButton
+                disabled={menuDisabled}
+                suppressSpacing
+                onClick={() => {
+                    if (props.onBacklogItemTestedClick) {
+                        props.onBacklogItemTestedClick();
                     }
                 }}
             />

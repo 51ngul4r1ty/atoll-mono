@@ -50,7 +50,7 @@ export type ApiBacklogItemTaskStatus = "N" | "P" | "D";
  * A: Accepted
  * R: Released
  */
-export type ApiBacklogItemStatus = "N" | "P" | "D" | "A" | "R";
+export type ApiBacklogItemStatus = "N" | "P" | "D" | "C" | "T" | "A" | "R";
 
 export type ItemWithStatusAndDates = {
     acceptedAt: ISODateString | null;

@@ -35,9 +35,11 @@ export const getBacklogItemElts = (
     onSplitBacklogItemClick: { (id: string): void },
     onBacklogItemAcceptedClick: { (itemId: string) },
     onBacklogItemDoneClick: { (itemId: string) },
+    onBacklogItemCodeReviewedClick: { (itemId: string) },
     onBacklogItemInProgressClick: { (itemId: string) },
     onBacklogItemNotStartedClick: { (itemId: string) },
-    onBacklogItemReleasedClick: { (itemId: string) }
+    onBacklogItemReleasedClick: { (itemId: string) },
+    onBacklogItemTestedClick: { (itemId: string) }
 ) => {
     const eventHandlers: ItemMenuEventHandlers = {
         handleEvent: (eventName: string, itemId: string) => {
@@ -49,6 +51,10 @@ export const getBacklogItemElts = (
                 onBacklogItemAcceptedClick(itemId);
             } else if (eventName === "onBacklogItemDoneClick") {
                 onBacklogItemDoneClick(itemId);
+            } else if (eventName === "onBacklogItemCodeReviewedClick") {
+                onBacklogItemCodeReviewedClick(itemId);
+            } else if (eventName === "onBacklogItemTestedClick") {
+                onBacklogItemTestedClick(itemId);
             } else if (eventName === "onBacklogItemInProgressClick") {
                 onBacklogItemInProgressClick(itemId);
             } else if (eventName === "onBacklogItemNotStartedClick") {
