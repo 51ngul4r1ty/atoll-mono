@@ -113,13 +113,6 @@ export const resolveStoryColumnKey = (status: string | null | undefined): Workfl
     return matched ? matched.key : null;
 };
 
-const formatBacklogItemBody = (item: SprintViewBacklogItem): string => {
-    if (item.reasonPhrase) {
-        return `${item.storyPhrase} ${item.reasonPhrase}`.trim();
-    }
-    return item.storyPhrase;
-};
-
 export const SprintBoard: React.FC<SprintBoardProps> = ({
     backlogItems,
     triageItems = [],
@@ -344,7 +337,15 @@ export const SprintBoard: React.FC<SprintBoardProps> = ({
                                                             {`${item.rolePhrase}, `}
                                                         </span>
                                                     ) : null}
-                                                    <span>{formatBacklogItemBody(item)}</span>
+                                                    <span>{item.storyPhrase}</span>
+                                                    {item.reasonPhrase ? (
+                                                        <span
+                                                            className={styles.rolePhrase}
+                                                            data-testid={`sprint-reason-phrase-${itemKey}`}
+                                                        >
+                                                            {`, ${item.reasonPhrase}`}
+                                                        </span>
+                                                    ) : null}
                                                 </span>
                                             </div>
                                             <span className={styles.pointsBadge}>

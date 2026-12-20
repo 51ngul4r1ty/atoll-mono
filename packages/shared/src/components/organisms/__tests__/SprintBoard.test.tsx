@@ -574,15 +574,39 @@ describe("SprintBoard", () => {
 
         const rolePhrase = getByTestId("sprint-role-phrase-part-529");
         expect(rolePhrase.textContent).toBe("As a developer, ");
+        expect(queryByTestId("sprint-reason-phrase-part-529")).toBeNull();
 
         const issueIcon = getByTestId("sprint-item-icon-part-76");
         expect(issueIcon.getAttribute("data-item-type")).toBe("issue");
         expect(issueIcon.querySelector("svg")).toBeTruthy();
         expect(queryByTestId("sprint-role-phrase-part-76")).toBeNull();
+        expect(queryByTestId("sprint-reason-phrase-part-76")).toBeNull();
 
         const taskCard = getByTestId("sprint-task-T-529.01");
         const taskIcon = taskCard.querySelector('[data-testid="sprint-task-icon"]');
         expect(taskIcon?.querySelector("svg")).toBeTruthy();
         expect(taskCard.textContent).toContain("15 MINS");
+    });
+
+    it("renders reason phrase separated with a comma using the same style class as role phrase", () => {
+        const story = makeBacklogItem({
+            id: "story-177",
+            backlogItemPartId: "part-177",
+            friendlyId: "S-177",
+            type: "story",
+            rolePhrase: "As a user",
+            storyPhrase: "I can see milestones as delineating markers in the backlog",
+            reasonPhrase: "so that there's less visual clutter",
+            status: "In Progress",
+            tasks: []
+        });
+
+        const { getByTestId } = render(<SprintBoard backlogItems={[story]} />);
+
+        const rolePhrase = getByTestId("sprint-role-phrase-part-177");
+        const reasonPhrase = getByTestId("sprint-reason-phrase-part-177");
+        expect(rolePhrase.textContent).toBe("As a user, ");
+        expect(reasonPhrase.textContent).toBe(", so that there's less visual clutter");
+        expect(reasonPhrase.className).toBe(rolePhrase.className);
     });
 });
