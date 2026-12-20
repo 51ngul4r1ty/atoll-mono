@@ -107,10 +107,6 @@ export interface Theme {
     "--primary-bold-font-weight": string;
     "--primary-heavy-bold-font-weight": string;
     "--primary-boldest-font-weight": string;
-    "--sprint-progress-past-color": string;
-    "--sprint-progress-current-color": string;
-    "--sprint-progress-current-gap-color": string;
-    "--sprint-progress-future-color": string;
 }
 
 export const defaultTheme: Theme = {
@@ -157,11 +153,7 @@ export const defaultTheme: Theme = {
     "--primary-light-bold-font-weight": "500",
     "--primary-bold-font-weight": "600",
     "--primary-heavy-bold-font-weight": "700",
-    "--primary-boldest-font-weight": "800",
-    "--sprint-progress-past-color": "#8492a6",
-    "--sprint-progress-current-color": "#0f2942",
-    "--sprint-progress-current-gap-color": "#ffffff",
-    "--sprint-progress-future-color": "#dce2e8"
+    "--primary-boldest-font-weight": "800"
 };
 
 export const darkTheme: Theme = {
@@ -208,11 +200,7 @@ export const darkTheme: Theme = {
     "--primary-light-bold-font-weight": "500",
     "--primary-bold-font-weight": "600",
     "--primary-heavy-bold-font-weight": "700",
-    "--primary-boldest-font-weight": "800",
-    "--sprint-progress-past-color": "#7d8fa3",
-    "--sprint-progress-current-color": "#e2ecf5",
-    "--sprint-progress-current-gap-color": "#000000",
-    "--sprint-progress-future-color": "#36414d"
+    "--primary-boldest-font-weight": "800"
 };
 
 export interface ThemeListItem {

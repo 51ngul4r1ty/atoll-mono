@@ -184,28 +184,6 @@ const TOKEN_METADATA: Record<string, TokenMetadata> = {
         usage: "Visited hyperlink text color"
     },
 
-    // Sprint Progress
-    "--sprint-progress-past-color": {
-        category: "Sprint Progress",
-        kind: "color",
-        usage: "Elapsed days segment in sprint progress bar"
-    },
-    "--sprint-progress-current-color": {
-        category: "Sprint Progress",
-        kind: "color",
-        usage: "Current day marker in sprint progress bar"
-    },
-    "--sprint-progress-current-gap-color": {
-        category: "Sprint Progress",
-        kind: "color",
-        usage: "Gap border separating current day marker"
-    },
-    "--sprint-progress-future-color": {
-        category: "Sprint Progress",
-        kind: "color",
-        usage: "Remaining days segment in sprint progress bar"
-    },
-
     // Elevation / Shadows
     "--normal-hover-shadow": {
         category: "Elevation & Shadows",
@@ -277,7 +255,6 @@ const CATEGORY_ORDER = [
     "Components & Regions",
     "Forms & Inputs",
     "Semantic (Links & Errors)",
-    "Sprint Progress",
     "Elevation & Shadows",
     "Typography",
     "Other"
