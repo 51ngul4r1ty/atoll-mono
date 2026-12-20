@@ -40,9 +40,22 @@ export interface OnReorderBacklogItems {
     (sourceItemId: string, targerItemId: string);
 }
 
+export interface BacklogItemMilestoneUpdate {
+    backlogItemId: string;
+    previousMilestoneId: string | null;
+    previousMilestoneName: string | null;
+    nextMilestoneId: string | null;
+    nextMilestoneName: string | null;
+}
+
+export interface OnMoveMilestoneMarker {
+    (milestoneId: string, updates: BacklogItemMilestoneUpdate[]): void;
+}
+
 export interface BacklogItemPlanningPanelDispatchProps {
     onAddNewBacklogItemForm: OnAddedNewBacklogItemForm;
     onReorderBacklogItems: OnReorderBacklogItems;
+    onMoveMilestoneMarker?: OnMoveMilestoneMarker;
 }
 
 export type ProductPlanningPanelProps = BacklogItemPlanningPanelStateProps &

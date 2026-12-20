@@ -111,6 +111,12 @@ export const API_GET_BACKLOG_ITEM_RANKS_SUCCESS = buildSuccessActionName(Names.G
 export const API_GET_BACKLOG_ITEM_RANKS_FAILURE = buildFailureActionName(Names.GET_PRODUCT_BACKLOG_ITEMS);
 // #endregion
 
+// #region Backlog Item Milestones Resource
+export const API_PUT_BACKLOG_ITEMS_MILESTONES_BULK_REQUEST = buildRequestActionName(Names.PUT_BACKLOG_ITEMS_MILESTONES_BULK);
+export const API_PUT_BACKLOG_ITEMS_MILESTONES_BULK_SUCCESS = buildSuccessActionName(Names.PUT_BACKLOG_ITEMS_MILESTONES_BULK);
+export const API_PUT_BACKLOG_ITEMS_MILESTONES_BULK_FAILURE = buildFailureActionName(Names.PUT_BACKLOG_ITEMS_MILESTONES_BULK);
+// #endregion
+
 // #region Project Resource Collection
 export const API_GET_PROJECTS_SUCCESS = buildSuccessActionName(Names.GET_PROJECTS);
 //#endregion
@@ -213,6 +219,7 @@ export const CANCEL_EDIT_BACKLOG_ITEM = "app/cancel-edit:backlog-item";
 
 export const UPDATE_BACKLOG_ITEM_FIELDS = "app/update:backlog-item-fields";
 export const UPDATE_BACKLOG_ITEM_MILESTONE = "app/update:backlog-item-milestone";
+export const MOVE_MILESTONE_MARKER = "app/move:milestone-marker";
 
 export const UPDATE_CURRENT_BACKLOG_ITEM_FIELDS = "app/update:current-backlog-item-fields";
 export const RESET_CURRENT_BACKLOG_ITEM = "app/reset:current-backlog-item";

@@ -62,7 +62,8 @@
 .timelineEllipsisSquare {
     width: 3px;
     height: 3px;
-    background-color: var(--sprint-progress-past-color, #8492a6);
+    background-color: var(--normal-pen-color, black);
+    opacity: 0.55;
     display: inline-block;
 }
 
@@ -80,16 +81,18 @@
 .timelineDot:hover,
 .timelineDot:focus-visible {
     transform: scale(1.15);
-    outline: 2px solid var(--sprint-progress-current-color, #0f2942);
+    outline: 2px solid var(--normal-pen-color, black);
     outline-offset: 2px;
 }
 
 .timelineDotPast {
-    background-color: var(--sprint-progress-past-color, #8492a6);
+    background-color: var(--normal-pen-color, black);
+    opacity: 0.55;
 }
 
 .timelineDotFuture {
-    background-color: var(--sprint-progress-future-color, #dce2e8);
+    background-color: var(--normal-pen-color, black);
+    opacity: 0.22;
 }
 
 .timelineDotActive {
@@ -97,8 +100,8 @@
     height: 16px;
     padding: 0;
     border-radius: 50%;
-    border: 2px solid var(--sprint-progress-current-color, #0f2942);
-    background-color: var(--sprint-progress-current-gap-color, #ffffff);
+    border: 2px solid var(--normal-pen-color, black);
+    background-color: var(--normal-page-color, white);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -111,12 +114,12 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background-color: var(--sprint-progress-current-color, #0f2942);
+    background-color: var(--normal-pen-color, black);
     display: block;
 }
 
 .timelineDotActive:focus-visible {
-    outline: 2px solid var(--sprint-progress-current-color, #0f2942);
+    outline: 2px solid var(--normal-pen-color, black);
     outline-offset: 2px;
 }
 
@@ -129,11 +132,13 @@
 }
 
 .timelineLinePast {
-    background-color: var(--sprint-progress-past-color, #8492a6);
+    background-color: var(--normal-pen-color, black);
+    opacity: 0.55;
 }
 
 .timelineLineFuture {
-    background-color: var(--sprint-progress-future-color, #dce2e8);
+    background-color: var(--normal-pen-color, black);
+    opacity: 0.22;
 }
 
 .teamRoster {

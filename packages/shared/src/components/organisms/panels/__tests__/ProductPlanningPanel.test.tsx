@@ -3,7 +3,7 @@ import * as React from "react";
 
 // test related
 import "jest";
-import { render } from "@testing-library/react";
+import { render, fireEvent } from "@testing-library/react";
 
 // consts/enums
 import { EditMode } from "../../../common/componentEnums";
@@ -247,5 +247,48 @@ describe("ProductPlanningPanel", () => {
             />
         );
         expect(wrapper.container).toMatchSnapshot();
+    });
+    describe("Milestone Markers", () => {
+        const milestones = [
+            { id: "m-beta", name: "Beta" },
+            { id: "m-rc", name: "Release Candidate" }
+        ];
+
+        it("renders a single delineating marker after the last item with that milestone and zero inline row pills", () => {
+            const item1 = { ...buildLoadedItem(1, 3), milestoneId: "m-rc", milestoneText: "Release Candidate" };
+            const item2 = { ...buildLoadedItem(2, 5), milestoneId: "m-rc", milestoneText: "Release Candidate" };
+            const item3 = { ...buildLoadedItem(3, 2), milestoneId: null, milestoneText: null };
+
+            const { container, getByText, queryAllByText } = render(
+                <ProductPlanningPanel
+                    allItems={[item1, item2, item3]}
+                    busyJoiningUnallocatedParts={false}
+                    busySplittingStory={false}
+                    editMode={EditMode.Edit}
+                    onAddNewBacklogItemForm={() => {}}
+                    onReorderBacklogItems={() => {}}
+                    openedDetailMenuBacklogItemId={null}
+                    renderMobile={false}
+                    strictMode={false}
+                    milestones={milestones}
+                />
+            );
+
+            // Inline pill text should not appear on rows
+            expect(queryAllByText("Release Candidate")).toHaveLength(0);
+            // Single delineating marker appears with uppercase label
+            expect(getByText("MILESTONE: RELEASE CANDIDATE")).toBeTruthy();
+
+            // Verify marker is positioned directly after item 2 and before item 3
+            const children = Array.from(container.firstChild.childNodes) as ChildNode[];
+            const item2Idx = children.findIndex((node) => (node.textContent || "").includes(`internalId=${item2.id}`));
+            const markerIdx = children.findIndex(
+                (node) => node.nodeType === 1 && (node as HTMLElement).getAttribute("data-class") === "milestone-marker"
+            );
+            const item3Idx = children.findIndex((node) => (node.textContent || "").includes(`internalId=${item3.id}`));
+            expect(item2Idx).toBeGreaterThanOrEqual(0);
+            expect(markerIdx).toBeGreaterThan(item2Idx);
+            expect(item3Idx).toBeGreaterThan(markerIdx);
+        });
     });
 });

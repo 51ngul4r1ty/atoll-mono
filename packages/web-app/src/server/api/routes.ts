@@ -81,7 +81,8 @@ import {
     milestoneDeleteHandler,
     milestonePutHandler,
     backlogItemMilestonesGetHandler,
-    backlogItemMilestonesPutHandler
+    backlogItemMilestonesPutHandler,
+    backlogItemMilestonesBulkPutHandler
 } from "./handlers/milestones";
 
 export const router = express.Router();
@@ -176,6 +177,10 @@ setupRoutes(router, `/${PROJECTS}/:projectId/${MILESTONES}`, {
     const BACKLOG_ITEMS = BACKLOG_ITEM_RESOURCE_NAME;
 
     setupRoutes(router, `/${BACKLOG_ITEMS}`, { get: backlogItemsGetHandler, post: backlogItemsPostHandler });
+
+    setupRoutes(router, `/${BACKLOG_ITEMS}/${MILESTONES}/bulk`, {
+        put: backlogItemMilestonesBulkPutHandler
+    });
 
     setupRoutes(router, `/${BACKLOG_ITEMS}/:itemId`, {
         get: backlogItemGetHandler,

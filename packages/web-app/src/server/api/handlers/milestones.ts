@@ -203,3 +203,120 @@ export const backlogItemMilestonesPutHandler = async (req: Request, res) => {
         respondWithError(res, err);
     }
 };
+
+export interface BulkBacklogItemMilestoneUpdate {
+    backlogItemId: string;
+    milestoneIds: string[];
+}
+
+export const backlogItemMilestonesBulkPutHandler = async (req: Request, res: Response) => {
+    const functionTag = "backlogItemMilestonesBulkPutHandler";
+    const logContext = logger.info("starting call", [functionTag]);
+    const updates: BulkBacklogItemMilestoneUpdate[] = req.body?.updates;
+
+    if (!Array.isArray(updates) || updates.length === 0) {
+        respondWithFailedValidation(res, "updates array is required and must contain at least one item");
+        return;
+    }
+
+    for (const update of updates) {
+        if (
+            !update ||
+            typeof update.backlogItemId !== "string" ||
+            !update.backlogItemId.trim() ||
+            !Array.isArray(update.milestoneIds) ||
+            !update.milestoneIds.every((id) => typeof id === "string" && id.trim().length > 0)
+        ) {
+            respondWithFailedValidation(
+                res,
+                "Each update must contain a non-empty backlogItemId string and an array of milestoneId strings"
+            );
+            return;
+        }
+    }
+
+    let transaction: Transaction | null = null;
+    try {
+        transaction = await sequelize.transaction({ isolationLevel: Transaction.ISOLATION_LEVELS.SERIALIZABLE });
+
+        const uniqueBacklogItemIds = Array.from(new Set(updates.map((u) => u.backlogItemId)));
+        const existingBacklogItems = await BacklogItemDataModel.findAll({
+            where: { id: { [Op.in]: uniqueBacklogItemIds } },
+            transaction
+        });
+        const foundIds = new Set<string>(existingBacklogItems.map((item) => item.id));
+        const missingIds = uniqueBacklogItemIds.filter((id) => !foundIds.has(id));
+        if (missingIds.length > 0) {
+            await transaction.rollback();
+            transaction = null;
+            respondWithNotFound(res, `Unable to find backlog item(s) to update: ${missingIds.join(", ")}`);
+            return;
+        }
+
+        const resultItems: BulkBacklogItemMilestoneUpdate[] = [];
+        for (const update of updates) {
+            const dbMilestones = await BacklogItemMilestoneDataModel.findAll({
+                where: { backlogitemId: update.backlogItemId },
+                transaction
+            });
+            const existingMilestoneIds: string[] = dbMilestones.map((row) =>
+                typeof row.getDataValue === "function" ? row.getDataValue("milestoneId") : (row as any).milestoneId
+            );
+            const existingMilestoneIdSet = new Set<string>(existingMilestoneIds);
+            const requestedMilestoneIds = Array.from(new Set(update.milestoneIds));
+            const requestedMilestoneIdSet = new Set<string>(requestedMilestoneIds);
+
+            for (const milestoneId of requestedMilestoneIds) {
+                if (!existingMilestoneIdSet.has(milestoneId)) {
+                    await BacklogItemMilestoneDataModel.create(
+                        {
+                            id: getSimpleUuid(),
+                            backlogitemId: update.backlogItemId,
+                            milestoneId
+                        },
+                        { transaction }
+                    );
+                }
+            }
+
+            for (const milestoneId of existingMilestoneIds) {
+                if (!requestedMilestoneIdSet.has(milestoneId)) {
+                    await BacklogItemMilestoneDataModel.destroy({
+                        where: {
+                            backlogitemId: update.backlogItemId,
+                            milestoneId
+                        },
+                        transaction
+                    });
+                }
+            }
+
+            resultItems.push({
+                backlogItemId: update.backlogItemId,
+                milestoneIds: requestedMilestoneIds
+            });
+        }
+
+        await transaction.commit();
+        transaction = null;
+
+        respondWithObj(res, {
+            status: StatusCodes.OK,
+            data: {
+                items: resultItems
+            }
+        });
+        logger.info("completed call", [functionTag], logContext);
+    } catch (err) {
+        if (transaction) {
+            try {
+                await transaction.rollback();
+            } catch (rollbackErr) {
+                logger.warn(`rollback error "${rollbackErr}"`, [functionTag], logContext);
+            }
+            transaction = null;
+        }
+        logger.warn(`handling error "${err}"`, [functionTag], logContext);
+        respondWithError(res, err);
+    }
+};

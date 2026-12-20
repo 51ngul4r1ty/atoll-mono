@@ -35,13 +35,15 @@ import {
     apiPostActionBacklogItemReorder,
     apiGetBacklogItem,
     PutBacklogItemCallReason,
-    ApiPutBacklogItemSuccessAction
+    ApiPutBacklogItemSuccessAction,
+    ApiPutBacklogItemsMilestonesBulkFailureAction
 } from "../actions/apiBacklogItems";
 import {
     addProductBacklogItem,
     refreshBacklogItems,
     BacklogItemIdClickAction,
     CancelEditBacklogItemAction,
+    MoveMilestoneMarkerAction,
     ReorderBacklogItemAction,
     SaveNewBacklogItemAction,
     UpdateBacklogItemAction
@@ -108,6 +110,10 @@ import {
     handleUpdateBacklogItem,
     ProductBacklogItemEditDoneClickAction
 } from "../actionFlows/updateBacklogItemActionFlow";
+import {
+    handleMoveMilestoneMarker,
+    handleMoveMilestoneMarkerApiFailure
+} from "../actionFlows/moveMilestoneMarkerActionFlow";
 
 export const apiOrchestrationMiddleware: Middleware<{}, StateTree> = (store: StoreTyped) => (next) => (action: Action) => {
     next(action);
@@ -518,6 +524,14 @@ export const apiOrchestrationMiddleware: Middleware<{}, StateTree> = (store: Sto
         }
         case ActionTypes.BACKLOG_ITEM_EDIT_DONE_CLICK: {
             handleProductBacklogItemEditDoneClick(store, action as ProductBacklogItemEditDoneClickAction);
+            break;
+        }
+        case ActionTypes.MOVE_MILESTONE_MARKER: {
+            handleMoveMilestoneMarker(store, action as MoveMilestoneMarkerAction);
+            break;
+        }
+        case ActionTypes.API_PUT_BACKLOG_ITEMS_MILESTONES_BULK_FAILURE: {
+            handleMoveMilestoneMarkerApiFailure(store, action as ApiPutBacklogItemsMilestonesBulkFailureAction);
             break;
         }
     }

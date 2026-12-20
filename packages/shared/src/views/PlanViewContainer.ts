@@ -9,7 +9,7 @@ import { PlanView, PlanViewStateProps, PlanViewDispatchProps } from "./PlanView"
 import { StateTree } from "../reducers/rootReducer";
 
 // actions
-import { addNewBacklogItemForm, reorderBacklogItems } from "../actions/backlogItemActions";
+import { addNewBacklogItemForm, moveMilestoneMarker, reorderBacklogItems } from "../actions/backlogItemActions";
 import {
     addNewSprintForm,
     collapseSprintPanel,
@@ -35,6 +35,7 @@ import {
 
 // interfaces/types
 import { BacklogItemType } from "../types/backlogItemTypes";
+import type { BacklogItemMilestoneUpdate } from "../components/organisms/panels/productPlanning/productPlanningPanelTypes";
 
 // selectors
 import * as userSelectors from "../selectors/userSelectors";
@@ -97,6 +98,8 @@ const mapDispatchToProps = (dispatch: Dispatch): PlanViewDispatchProps => {
         },
         onReorderBacklogItems: (sourceItemId: string, targetItemId: string) =>
             dispatch(reorderBacklogItems(sourceItemId, targetItemId)),
+        onMoveMilestoneMarker: (milestoneId: string, updates: BacklogItemMilestoneUpdate[]) =>
+            dispatch(moveMilestoneMarker(milestoneId, updates)),
         onExpandCollapse: (sprintId: string, expand: boolean) => {
             if (expand) {
                 dispatch(expandSprintPanel(sprintId));

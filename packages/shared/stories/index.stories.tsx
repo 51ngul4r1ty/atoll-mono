@@ -13,6 +13,11 @@ import { Checkbox, Pill, SimpleText, Spinner, SpinnerShapePentagon, StandardInpu
 addDecorator(withRootAttribute);
 addDecorator(withKnobs({ escapeHTML: false }));
 addParameters({
+    options: {
+        storySort: {
+            order: ["Foundations", "Atoms", "Molecules", "Organisms", "*"]
+        }
+    },
     rootAttribute: {
         root: "html",
         attribute: "class",

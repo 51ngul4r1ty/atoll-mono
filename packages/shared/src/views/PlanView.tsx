@@ -31,6 +31,7 @@ import type { SprintCardSprint } from "../components/molecules/cards/sprintCard/
 import type { OpenedOrOpeningDetailMenuInfo } from "../selectors/sprintBacklogSelectors";
 import type { SprintOpenedDatePickerInfo } from "../reducers/sprints/sprintsReducerTypes";
 import { BacklogItemDetailFormMilestonesProp } from "../components/organisms/forms/BacklogItemDetailForm";
+import type { BacklogItemMilestoneUpdate } from "../components/organisms/panels/productPlanning/productPlanningPanelTypes";
 
 // images
 // TODO: Fix this issue - getting "Image is not defined" for SSR webpack build
@@ -82,6 +83,7 @@ export interface PlanViewDispatchProps {
     onLoaded: { (initAction: Action): void };
     onMoveItemToBacklogClick: { (sprintId: string, backlogItemId: string): void };
     onReorderBacklogItems: { (sourceItemId: string, targetItemId: string): void };
+    onMoveMilestoneMarker?: { (milestoneId: string, updates: BacklogItemMilestoneUpdate[]): void };
     onSplitBacklogItemClick: { (sprintId: string, backlogItemId: string): void };
     onSprintDetailClick: { (sprintId: string, strictMode: boolean): void };
 }
@@ -118,6 +120,11 @@ export class PlanView extends React.Component<PlanViewProps, {}> {
                     }}
                     onReorderBacklogItems={(sourceItemId: string, targetItemId: string) => {
                         this.props.onReorderBacklogItems(sourceItemId, targetItemId);
+                    }}
+                    onMoveMilestoneMarker={(milestoneId: string, updates: BacklogItemMilestoneUpdate[]) => {
+                        if (this.props.onMoveMilestoneMarker) {
+                            this.props.onMoveMilestoneMarker(milestoneId, updates);
+                        }
                     }}
                 />
                 <SprintPlanningPanel

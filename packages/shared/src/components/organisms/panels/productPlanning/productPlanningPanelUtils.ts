@@ -97,6 +97,7 @@ export const targetIsDragButton = (e: React.BaseSyntheticEvent<HTMLElement>) => 
 };
 
 const isBacklogItem = (elt: HTMLElement) => elt && elt.getAttribute("data-class") === "backlogitem";
+const isMilestoneMarker = (elt: HTMLElement) => elt && elt.getAttribute("data-class") === "milestone-marker";
 
 const getDragItem = (target: EventTarget) => {
     let elt = target as HTMLElement;
@@ -107,6 +108,67 @@ const getDragItem = (target: EventTarget) => {
         return elt;
     }
     return null;
+};
+
+const getDragMilestoneMarker = (target: EventTarget) => {
+    let elt = target as HTMLElement;
+    while (elt && !isMilestoneMarker(elt)) {
+        elt = elt.parentElement;
+    }
+    if (isMilestoneMarker(elt)) {
+        return elt;
+    }
+    return null;
+};
+
+export const getDragMilestoneId = (target: EventTarget): string | null => {
+    const marker = getDragMilestoneMarker(target);
+    if (marker) {
+        return marker.getAttribute("data-milestone-id");
+    }
+    return null;
+};
+
+export const getDragMilestoneWidth = (target: EventTarget): number | null => {
+    const marker = getDragMilestoneMarker(target);
+    return marker ? marker.offsetWidth : null;
+};
+
+export const getDragMilestoneDocumentTop = (target: EventTarget): number | null => {
+    const marker = getDragMilestoneMarker(target);
+    if (marker) {
+        const rect = marker.getBoundingClientRect();
+        return rect.top + window.scrollY;
+    }
+    return null;
+};
+
+export const getDragMilestoneOffsetTop = (target: EventTarget): number | null => {
+    const marker = getDragMilestoneMarker(target);
+    return marker ? marker.offsetTop : null;
+};
+
+/**
+ * Computes the slot index (`0 .. cardPositions.length - 1`) corresponding to the
+ * boundary immediately after `cardPositions[slotIndex]` for a dragged milestone marker
+ * at vertical document position `documentY`.
+ * Returns `-1` when positioned above the midpoint of the top card (invalid drop zone).
+ */
+export const getMarkerDropSlotUnderDocumentY = (documentY: number, cardPositions: CardPosition[]): number => {
+    if (!cardPositions || cardPositions.length === 0) {
+        return -1;
+    }
+    let slotIndex = -1;
+    for (let i = 0; i < cardPositions.length; i++) {
+        const card = cardPositions[i];
+        const midpoint = (card.documentTop + card.documentBottom) / 2;
+        if (documentY >= midpoint) {
+            slotIndex = i;
+        } else {
+            break;
+        }
+    }
+    return slotIndex;
 };
 
 export const getDragItemId = (target: EventTarget) => {
