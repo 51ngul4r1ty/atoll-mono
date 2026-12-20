@@ -24,14 +24,14 @@
     min-height: 2rem;
     padding: 0.25rem 1.25rem;
     box-sizing: border-box;
-    background-color: var(--milestone-marker-bg-color, #666666);
-    color: var(--milestone-marker-text-color, #f0f0f0);
+    background-color: var(--inverted-page-color, black);
+    color: var(--inverted-pen-color, white);
     clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%);
 }
 
 .milestoneMarker.placeholder {
-    background-color: var(--milestone-marker-placeholder-bg-color, #444444);
-    opacity: 0.55;
+    background-color: var(--inverted-page-color, black);
+    opacity: 0.45;
 }
 
 .dragHandle {
@@ -71,7 +71,7 @@
 
 .labelText {
     font-size: 0.95rem;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 0.04em;
     text-transform: uppercase;
     white-space: nowrap;
@@ -83,5 +83,5 @@
     width: 1rem;
     height: 1rem;
     flex-shrink: 0;
-    color: var(--milestone-marker-text-color, #f0f0f0);
+    color: var(--inverted-pen-color, white);
 }
