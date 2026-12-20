@@ -5,3 +5,6 @@ build/*
 
 # package specific files to exclude
 packages/web-app/atoll-web-app-dev.log
+.agents/
+.specify/
+specs/

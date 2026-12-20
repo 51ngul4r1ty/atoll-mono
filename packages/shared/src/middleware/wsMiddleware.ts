@@ -98,7 +98,13 @@ export const wsMiddleware: Middleware<{}, StateTree> = (store) => (next) => (act
         }
         case ActionTypes.RECEIVE_WEBSOCKET_MESSAGE: {
             const actionTyped = action as ReceiveWebsocketMessageAction;
-            const msgDecoded = JSON.parse(actionTyped.payload || "{}");
+            let msgDecoded: any;
+            try {
+                msgDecoded = JSON.parse(actionTyped.payload || "{}");
+            } catch (err) {
+                console.warn(`Unable to parse received websocket message: ${err}`);
+                break;
+            }
             if (msgDecoded.type === PushNotificationType.ModifiedBacklogItems) {
                 let data: WebsocketPushNotificationData<any>;
                 if (!msgDecoded.schema) {

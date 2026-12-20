@@ -79,17 +79,24 @@ setKeepaliveLogTimeout();
 
 ws.app.ws("/ws", function (ws2, req) {
     ws2.on("message", function (rawMsg: any) {
-        if (typeof rawMsg !== "string") {
+        const messageText = Buffer.isBuffer(rawMsg) ? rawMsg.toString("utf8") : rawMsg;
+        if (typeof messageText !== "string") {
             console.warn(`message was not a string`);
             return;
         }
-        if (rawMsg.length > 16000) {
+        if (messageText.length > 16000) {
             // 16K is too big for this type of message, discarding it
-            console.log(`message received from client: "${rawMsg.substr(0, 1000)}..." (truncated)`);
-            console.warn(`message size exceeded threshold: ${rawMsg.length} characters in length`);
+            console.log(`message received from client: "${messageText.substr(0, 1000)}..." (truncated)`);
+            console.warn(`message size exceeded threshold: ${messageText.length} characters in length`);
             return;
         }
-        const msg = JSON.parse(rawMsg) as PushNotification<any>;
+        let msg: PushNotification<any>;
+        try {
+            msg = JSON.parse(messageText) as PushNotification<any>;
+        } catch (err) {
+            console.warn(`message was not valid JSON: ${err}`);
+            return;
+        }
         if (!msg.type) {
             console.log("message does not have the right structure");
             return;
@@ -97,17 +104,21 @@ ws.app.ws("/ws", function (ws2, req) {
         if (msg.type === PushNotificationType.KeepAlive) {
             aggregateKeepAlivesReceived();
         } else if (msg.type) {
-            console.log(`this is a relayable message - sending to other clients`);
-            console.log(`message received from client: ${rawMsg}`);
             const wss = ws.getWss();
+            let relayedCount = 0;
             wss.clients.forEach((client) => {
-                if (client != ws2 && client.readyState === WebSocket.OPEN) {
-                    client.send(rawMsg);
+                if (client !== ws2 && client.readyState === Ws.OPEN) {
+                    client.send(messageText);
+                    relayedCount++;
                 }
             });
+            console.log(
+                `relayed message to ${relayedCount} other ${plural("client", "clients", relayedCount)} (${wss.clients.size} total connected)`
+            );
+            console.log(`message received from client: ${messageText}`);
         }
     });
-    console.log("client connected");
+    console.log(`client connected (${ws.getWss().clients.size} total connected)`);
 });
 
 // TODO: In future we should change this strategy, for now we'll use express to serve static assets
